@@ -77,13 +77,6 @@
             <version>3.12.0</version>
         </dependency>
 
-        <!-- JDBC RowSet for additional JDBC features -->
-        <dependency>
-            <groupId>javax.sql</groupId>
-            <artifactId>jdbc-rowset</artifactId>
-            <version>1.0.1</version>
-        </dependency>
-
         <!-- JSON handling -->
         <dependency>
             <groupId>com.google.code.gson</groupId>
