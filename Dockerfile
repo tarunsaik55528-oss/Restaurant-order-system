@@ -8,7 +8,7 @@
 # ============================================================
 # BUILD STAGE
 # ============================================================
-FROM maven:3.9.6-eclipse-temurin21 AS build
+FROM maven:3.9.6-eclipse-temurin-21 AS build
 
 # Set working directory
 WORKDIR /app
