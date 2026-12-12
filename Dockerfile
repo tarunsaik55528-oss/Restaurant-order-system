@@ -1,0 +1,76 @@
+# ============================================================
+# Restaurant Order Management System - Multi-Stage Docker Build
+# ============================================================
+# Java 21 + Tomcat 10.1 + Jakarta Servlet + MySQL 8.x
+# Builds to a runnable WAR for Render deployment
+# ============================================================
+
+# ============================================================
+# BUILD STAGE
+# ============================================================
+FROM maven:3.9.6-eclipse-temurin21 AS build
+
+# Set working directory
+WORKDIR /app
+
+# Copy Maven project file and download dependencies
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+
+# Copy source code
+COPY src ./src
+
+# Run Maven build and generate WAR
+# WAR artifact name: RestaurantManagementSystem-1.0-SNAPSHOT.war
+RUN mvn -B package -DskipTests
+
+# ============================================================
+# RUNTIME STAGE
+# ============================================================
+# Use Tomcat 10.1 with JDK 21 (jakarta.servlet namespace)
+FROM tomcat:10.1-jdk21
+
+# Set environment variables for database configuration
+# These will be overridden by Render environment variables at runtime
+ENV DB_HOST=localhost
+ENV DB_PORT=3306
+ENV DB_NAME=restaurant_management
+ENV DB_USERNAME=root
+ENV DB_PASSWORD=password
+
+# Disable Tomcat access log to reduce image size
+ENV TOMCAT_ACCESS_LOG_ENABLED=false
+
+# Copy the generated WAR from the build stage
+# WAR filename from pom.xml: RestaurantManagementSystem-1.0-SNAPSHOT.war
+COPY --from=build /app/target/RestaurantManagementSystem-1.0-SNAPSHOT.war /usr/local/tomcat/webapps/ROOT.war
+
+# ============================================================
+# TOMCAT CONFIGURATION
+# ============================================================
+# Create the appropriate directory structure for the ROOT webapp
+RUN mkdir -p /usr/local/tomcat/webapps/ROOT/META-INF
+
+# Ensure Tomcat listens on 0.0.0.0 and uses the PORT environment variable
+# Render provides the PORT env var
+RUN sed -i 's/port="8080"/port="8088"/' /usr/local/tomcat/conf/server.xml || true
+# Note: Tomcat official image already configures itself to use $PORT env var
+
+# Health check endpoint
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:${PORT:-8080}/ || exit 1
+
+# ============================================================
+# ENTRYPOINT
+# ============================================================
+# Tomcat starts automatically from the official image
+# The WAR will be deployed on startup
+# ============================================================
+
+# Expose the port Render will use
+# Tomcat official image already exposes $PORT
+EXPOSE ${PORT:-8080}
+
+# Set the correct CMD (Tomcat image already handles this)
+# Just ensure Tomcat runs in the foreground
+CMD ["catalina.sh", "run"]

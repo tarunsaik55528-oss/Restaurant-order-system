@@ -1,0 +1,34 @@
+# Render deployment configuration for Restaurant Order Management System
+# Connect this to GitHub: https://github.com/tarunsaik55528-oss/Restaurant-order-system
+# Service: Web Service
+# Runtime: Docker
+# Dockerfile: Dockerfile (auto-detected)
+
+services:
+  - type: web
+    name: restaurant-order-system
+    env: docker
+    plan: free
+    build:
+      dockerfile: Dockerfile
+      # Context is root of repository
+    env_vars:
+      # Database configuration - these must be set in Render dashboard
+      # after connecting the service from GitHub
+      # DB_HOST: your-production-db-host
+      # DB_PORT: your-db-port
+      # DB_NAME: restaurant_management
+      # DB_USERNAME: your-db-username
+      # DB_PASSWORD: your-db-password
+      # The application reads these from System.getenv() at startup
+
+    # Health check will use the exposed port
+    # The app exposes ${PORT} which Render provides
+
+    # Automatic deployment from main branch
+    autoDeploy: true
+
+    # Branch to track
+    source:
+      branch: main
+      repo: https://github.com/tarunsaik55528-oss/Restaurant-order-system
