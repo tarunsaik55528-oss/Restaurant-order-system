@@ -134,22 +134,6 @@
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
             </plugin>
-
-            <!-- Eclipse WTP plugin for Tomcat integration -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-eclipse-plugin</artifactId>
-                <version>3.8.0</version>
-                <configuration>
-                    <wtpversion>3.0</wtpversion>
-                    <wtprojectnatures>
-                        <wtprojectnature>org.apache.myfaces.core.m2e.core.nature</wtprojectnature>
-                    </wtprojectnatures>
-                    <wtprojectmodules>
-                        <wtprojectmodule>jst</wtprojectmodule>
-                    </wtprojectmodules>
-                </configuration>
-            </plugin>
         </plugins>
     </build>
 </project>
