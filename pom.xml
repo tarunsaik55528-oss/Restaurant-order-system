@@ -102,17 +102,6 @@
 
     <build>
         <plugins>
-            <!-- Tomcat Maven Plugin -->
-            <plugin>
-                <groupId>org.apache.tomcat.maven</groupId>
-                <artifactId>tomcat-maven-plugin</artifactId>
-                <version>${tomcat.version}</version>
-                <configuration>
-                    <path>/</path>
-                    <contextFile>src/main/webapp/META-INF/context.xml</contextFile>
-                </configuration>
-            </plugin>
-
             <!-- Maven Compiler Plugin -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
