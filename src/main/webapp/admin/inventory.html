@@ -1,365 +1,140 @@
 <!DOCTYPE html>
-<html lang="en" th:fragment="admin-inventory">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Admin - Inventory Management</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Hub - Inventory</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.css">
-    <style>
-        .stock-indicator {
-            padding: 4px 8px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            border-radius: 4px;
-            text-align: center;
-        }
-
-        .stock-sufficient { background-color: #d1e7dd; color: #0f5132; }
-        .stock-low { background-color: #fff3cd; color: #856404; }
-        .stock-critical { background-color: #f8d7da; color: #842029; }
-
-        .ingredient-card {
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 20px;
-            transition: box-shadow 0.2s;
-        }
-
-        .ingredient-card:hover {
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        .min-stock-display {
-            font-size: 0.85rem;
-            color: #6c757d;
-        }
-    </style>
 </head>
 <body>
-<div class="container-fluid py-4">
-    <div class="row">
-        <div class="col-12">
-            <h2>Inventory Management</h2>
-            <small>Track ingredient stock levels, minimum stock, and reorder points</small>
-        </div>
-    </div>
 
-    <!-- Inventory Summary Stats Row -->
-    <div class="row mb-4">
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card text-white bg-info mb-3">
-                <div class="card-header">Total Active Ingredients</div>
-                <div class="card-body">
-                    <h5 class="card-title" id="totalIngredients">0</h5>
-                    <p class="card-text">Ingredients currently active</p>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">
+                <img src="img/logo.svg" alt="Hungry Hub" height="40">
+                <span>Hungry Hub</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="adminNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu-management.html">Menu Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="category-management.html">Category Management</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
+                           role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person"></i> Welcome, Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="login.html">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="layout-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h2>Inventory</h2>
+                    <p class="text-muted">Manage food inventory and stock levels</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card text-white bg-warning mb-3">
-                <div class="card-header">Low Stock Ingredients</div>
-                <div class="card-body">
-                    <h5 class="card-title" id="lowStockCount">0</h5>
-                    <p class="card-text">Ingredients below minimum stock</p>
+    </main>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Add Stock</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="addStockForm">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <label for="foodItemName" class="form-label">Food Item Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="foodItemName" name="foodItemName"
+                                           placeholder="e.g. Chicken Curry" required>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <label for="currentStock" class="form-label">Current Stock <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="currentStock" name="currentStock"
+                                           placeholder="e.g. 50" min="0" required>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <label for="minimumStock" class="form-label">Minimum Stock Level</label>
+                                    <input type="number" class="form-control" id="minimumStock" name="minimumStock"
+                                           placeholder="e.g. 10" min="0">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-info w-100">
+                                <i class="bi bi-plus me-2"></i> Update Stock
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card text-white bg-danger mb-3">
-                <div class="card-header">Critical Stock Ingredients</div>
-                <div class="card-body">
-                    <h5 class="card-title" id="criticalCount">0</h5>
-                    <p class="card-text">Ingredients critically low</p>
+    </div>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Current Inventory</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Food Item</th>
+                                        <th>Current Stock</th>
+                                        <th>Minimum Stock</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="existingInventoryBody">
+                                    <!-- Inventory will be populated by JavaScript -->
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading inventory...</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card text-white bg-success mb-3">
-                <div class="card-header">Total Stock Value</div>
-                <div class="card-body">
-                    <h5 class="card-title" id="totalStockValue">$0.00</h5>
-                    <p class="card-text">Estimated total inventory value</p>
-                </div>
-            </div>
-        </div>
     </div>
 
-    <!-- Ingredients Table -->
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th>Ingredient</th>
-                            <th>Unit</th>
-                            <th>Current Stock</th>
-                            <th>Min Stock</th>
-                            <th>Reorder Level</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="ingredientsTableBody">
-                        <tr>
-                            <td colspan="7" class="text-center py-4">Loading ingredients...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Low Stock Alerts -->
-    <div class="row mt-4">
-        <div class="col-12">
-            <h4>Low Stock Alerts</h4>
-            <small>Ingredients that need immediate attention</small>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-bordered table-danger mb-0">
-                <thead>
-                    <tr>
-                        <th>Ingredient</th>
-                        <th>Current Stock</th>
-                        <th>Minimum Stock</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="lowStockAlertsBody">
-                    <tr>
-                        <td colspan="4" class="text-center py-4">Checking low stock alerts...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-</div>
-
-<!-- Toast Container -->
-<div class="toast-container position-fixed top-0 start-0 p-3">
-    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="toast-header">
-            <i class="bi bi-info-circle me-2"></i>
-            <strong class="me-2">Inventory System</strong>
-            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-        <div class="toast-body" id="toastMessage"></div>
-    </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script>
-$(document).ready(function() {
-    // Initialize toast
-    var toastEl = document.getElementById('liveToast');
-    var toast = new bootstrap.Toast(toastEl, { autohide: true, delayShow: 1000 });
-
-    function showToast(message, type = 'info') {
-        $('#toastMessage').text(message);
-        var typeClasses = {
-            'success': 'bg-success text-white',
-            'error': 'bg-danger text-white',
-            'info': 'bg-info text-white',
-            'warning': 'bg-warning text-dark'
-        };
-        $('#toastHeader i').removeClass('bi bi-info-circle bi bi-check-circle bi bi-exclamation-circle')
-            .addClass(typeClasses[type] || typeClasses['info']);
-        toastEl.toast('show');
-    }
-
-    var apiBase = '/api';
-
-    // Load all ingredients
-    function loadIngredients() {
-        $.ajax({
-            url: apiBase + '/inventory/ingredients',
-            type: 'GET',
-            success: renderIngredients,
-            error: function(xhr) {
-                showToast('Error loading ingredients', 'error');
-            }
-        });
-    }
-
-    function renderIngredients(ingredients) {
-        var tbody = $('#ingredientsTableBody');
-
-        if (!ingredients || ingredients.length === 0) {
-            tbody.html('<tr><td colspan="7" class="text-center py-4">No ingredients found</td></tr>');
-            return;
-        }
-
-        var html = '';
-        ingredients.forEach(function(ing, index) {
-            var stockClass = '';
-            var stockText = '';
-
-            if (ing.currentStock <= 0) {
-                stockClass = 'stock-critical';
-                stockText = 'CRITICAL';
-            } else if (ing.currentStock <= (ing.minimumStock || 5)) {
-                stockClass = 'stock-low';
-                stockText = 'LOW STOCK';
-            } else {
-                stockClass = 'stock-sufficient';
-                stockText = 'OK';
-            }
-
-            var unit = ing.unit || 'g';
-            var displayUnit = unit.toUpperCase();
-
-            html += '<tr>' +
-                '<td>' + ing.ingredient_name + '</td>' +
-                '<td>' + displayUnit + '</td>' +
-                '<td>' +
-                '<div class="form-group mb-0">' +
-                '<input type="number" class="form-control form-control-sm stock-input" ' +
-                'data-ingredient-id="' + ing.ingredient_id + '" ' +
-                'value="' + ing.currentStock + '" min="0" step="0.01">' +
-                '</div>' +
-                '</td>' +
-                '<td>' + (ing.minimumStock || 5) + '</td>' +
-                '<td>' + (ing.reorderLevel || 0) + '</td>' +
-                '<td><span class="stock-indicator ' + stockClass + '">' + stockText + '</span></td>' +
-                '<td>' +
-                '<button class="btn btn-sm btn-outline-primary update-stock-btn" ' +
-                'data-ingredient-id="' + ing.ingredient_id + '">Update</button>' +
-                '</td>' +
-                '</tr>';
-        });
-
-        tbody.html(html);
-
-        // Attach update stock button handlers
-        $('.update-stock-btn').on('click', function() {
-            var ingredientId = $(this).data('ingredient-id');
-            var stockInput = $('input[data-ingredient-id="' + ingredientId + '"]');
-            var newStock = parseFloat(stockInput.val());
-            if (!isNaN(newStock) && newStock >= 0) {
-                updateIngredientStock(ingredientId, newStock);
-            } else {
-                showToast('Please enter a valid stock quantity', 'warning');
-            }
-        });
-    }
-
-    // Update ingredient stock
-    function updateIngredientStock(ingredientId, newStock) {
-        $.ajax({
-            url: apiBase + '/inventory/ingredients/' + ingredientId + '/stock',
-            type: 'PUT',
-            contentType: 'application/json',
-            data: JSON.stringify({ currentStock: newStock }),
-            success: function(response) {
-                showToast('Stock updated successfully', 'success');
-                loadIngredients();
-                // Re-check low stock alerts
-                checkLowStockAlerts();
-            },
-            error: function(xhr) {
-                showToast('Failed to update stock: ' + (xhr.responseText || 'Unknown error'), 'error');
-            }
-        });
-    }
-
-    // Check low stock alerts
-    function checkLowStockAlerts() {
-        $.ajax({
-            url: apiBase + '/inventory/low-stock',
-            type: 'GET',
-            success: renderLowStockAlerts,
-            error: function(xhr) {
-                showToast('Error checking low stock', 'error');
-            }
-        });
-    }
-
-    function renderLowStockAlerts(alerts) {
-        var tbody = $('#lowStockAlertsBody');
-
-        if (!alerts || alerts.length === 0) {
-            tbody.html('<tr><td colspan="4" class="text-center py-4">All ingredients at sufficient levels</td></tr>');
-            return;
-        }
-
-        var html = '';
-        alerts.forEach(function(alert) {
-            html += '<tr>' +
-                '<td>' + alert.ingredient_name + '</td>' +
-                '<td>' + (alert.currentStock || 0) + ' ' + (alert.unit || 'g') + '</td>' +
-                '<td>' + (alert.minimumStock || 5) + '</td>' +
-                '<td>' +
-                '<button class="btn btn-sm btn-warning restock-ingredient-btn" ' +
-                'data-ingredient-id="' + alert.ingredient_id + '">Restock</button>' +
-                '</td>' +
-                '</tr>';
-        });
-
-        tbody.html(html);
-
-        // Attach restock button handlers
-        $('.restock-ingredient-btn').on('click', function() {
-            var ingredientId = $(this).data('ingredient-id');
-            showRestockModal(ingredientId);
-        });
-    }
-
-    // Show restock modal
-    function showRestockModal(ingredientId) {
-        $.ajax({
-            url: apiBase + '/inventory/ingredients/' + ingredientId,
-            type: 'GET',
-            success: function(ingredient) {
-                $('#restockIngredientName').text(ingredient.ingredient_name);
-                $('#restockIngredientId').val(ingredient.ingredient_id);
-                $('#restockQuantityInput').val('');
-                $('#restockModal').modal('show');
-            },
-            error: function(xhr) {
-                showToast('Error loading ingredient details', 'error');
-            }
-        });
-    }
-
-    // Handle restock action
-    $(document).on('click', '#confirmRestockBtn', function() {
-        var ingredientId = $('#restockIngredientId').val();
-        var restockQuantity = parseFloat($('#restockQuantityInput').val());
-
-        if (isNaN(restockQuantity) || restockQuantity <= 0) {
-            showToast('Please enter a valid restock quantity', 'warning');
-            return;
-        }
-
-        $.ajax({
-            url: apiBase + '/inventory/ingredients/' + ingredientId + '/restock',
-            type: 'POST',
-            contentType: 'application/json',
-            data: JSON.stringify({ restockQuantity: restockQuantity }),
-            success: function(response) {
-                showToast('Ingredient restocked successfully', 'success');
-                loadIngredients();
-                checkLowStockAlerts();
-                $('#restockModal').modal('hide');
-            },
-            error: function(xhr) {
-                showToast('Failed to restock: ' + (xhr.responseText || 'Unknown error'), 'error');
-            }
-        });
-    });
-
-    // Initial load
-    loadIngredients();
-    checkLowStockAlerts();
-
-    // Refresh low stock alerts every 30 seconds
-    setInterval(checkLowStockAlerts, 30000);
-});
-</script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/admin-inventory.js"></script>
 </body>
 </html>

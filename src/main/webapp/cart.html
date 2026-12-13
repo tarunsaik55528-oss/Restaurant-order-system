@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.css">
 </head>
 <body>
+
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
         <div class="container-fluid">
@@ -46,57 +47,57 @@
                     <p class="text-muted">Your order for delivery</p>
                 </div>
             </div>
-        </div>
 
-        <!-- Cart Items -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div id="cartItems" class="cart-list">
-                    <!-- Cart items will be populated by JavaScript -->
-                    <div class="empty-cart text-center py-5">
-                        <i class="bi bi-cart-empty fs-1 text-muted mb-3"></i>
-                        <h5>Your cart is empty</h5>
-                        <p class="text-muted">Explore our menu and add something delicious.</p>
-                        <button class="btn btn-primary mt-2">Browse Menu</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Cart Summary -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card cart-summary-card">
-                    <div class="card-body">
-                        <h5 class="card-title">Order Summary</h5>
-                        <div class="row">
-                            <div class="col-6">
-                                <p>Subtotal: <strong id="summarySubtotal">₹0.00</strong></p>
-                            </div>
-                            <div class="col-6 text-end">
-                                <p>Tax (5%): <strong id="summaryTax">₹0.00</strong></p>
-                            </div>
-                        </div>
-                        <hr>
-                        <div class="row">
-                            <div class="col-12">
-                                <p><strong>Grand Total: <strong id="summaryGrandTotal">₹0.00</strong></strong></p>
-                            </div>
+            <!-- Cart Items -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div id="cartItems" class="cart-list">
+                        <!-- Cart items will be populated by JavaScript -->
+                        <div class="empty-cart text-center py-5">
+                            <i class="bi bi-cart-empty fs-1 text-muted mb-3"></i>
+                            <h5>Your cart is empty</h5>
+                            <p class="text-muted">Explore our menu and add something delicious.</p>
+                            <button class="btn btn-primary mt-2">Browse Menu</button>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="row">
-            <div class="col-12">
-                <div class="d-grid gap-2">
-                    <button class="btn btn-primary" onclick="window.location.href='checkout.html'">
-                        Proceed to Checkout
-                    </button>
-                    <button class="btn btn-outline-secondary" onclick="window.location.href='menu.html'">
-                        Continue Shopping
-                    </button>
+            <!-- Cart Summary -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card cart-summary-card">
+                        <div class="card-body">
+                            <h5 class="card-title">Order Summary</h5>
+                            <div class="row">
+                                <div class="col-6">
+                                    <p>Subtotal: <strong id="summarySubtotal">₹0.00</strong></p>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <p>Tax (5%): <strong id="summaryTax">₹0.00</strong></p>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-12">
+                                    <p><strong>Grand Total: <strong id="summaryGrandTotal">₹0.00</strong></strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="window.location.href='checkout.html'">
+                            Proceed to Checkout
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="window.location.href='menu.html'">
+                            Continue Shopping
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

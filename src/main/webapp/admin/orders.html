@@ -3,298 +3,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Orders - Restaurant Order Management</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/minimal/fontawesome.min.css">
-    <style>
-        body { background: #f8f9fa; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        .navbar { background: #2c3e50; color: white; }
-        .navbar-brand { color: white; font-weight: bold; }
-        .footer { background: #2c3e50; color: #aaa; margin-top: 40px; padding: 20px 0; }
-        .status-filter { background: white; padding: 10px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .status-btn { padding: 6px 12px; margin-right: 5px; border: 1px solid #dee2e6; border-radius: 20px; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; }
-        .status-btn.active { background: #6c757d; border-color: #6c757d; color: white; }
-        .status-btn:hover:not(.active) { background: #e9ecef; }
-        .order-row { cursor: pointer; transition: background 0.2s; }
-        .order-row:hover { background: #f8f9fa; }
-        .status-badge-admin { font-size: 0.65rem; padding: 2px 6px; border-radius: 10px; font-weight: bold; }
-        .status-PENDING { background: #fff3cd; color: #856404; }
-        .status-CONFIRMED { background: #ffc107; color: #856404; }
-        .status-PREPARING { background: #fd7e14; color: white; }
-        .status-READY { background: #198754; color: white; }
-        .status-OUT_FOR_DELIVERY { background: #0d6efd; color: white; }
-        .status-COMPLETED { background: #28a744; color: white; }
-        .status-CANCELLED { background: #dc3545; color: white; }
-    </style>
+    <title>Hungry Hub - Orders</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.css">
 </head>
 <body>
 
-<nav class="navbar navbar-expanded-lg navbar-dark fixed-top">
-    <div class="container">
-        <a class="navbar-brand" href="#"><i class="fa fa-utensils me-2"></i> Restaurant</a>
-        <div class="collapse navbar-collapse">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link active" href="admin-orders.html">Admin Orders</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Dashboard</a></li>
-            </ul>
-            <ul class="navbar-nav">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown">
-                        <i class="fa fa-user-admin me-2"></i> Admin
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="login.html">Logout</a></li>
-                    </ul>
-                </li>
-            </ul>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">
+                <img src="img/logo.svg" alt="Hungry Hub" height="40">
+                <span>Hungry Hub</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="adminNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu-management.html">Menu Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="category-management.html">Category Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="inventory.html">Inventory</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="orders.html">Orders</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
+                           role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person"></i> Welcome, Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="login.html">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
 
-<div class="container mt-5 pt-5">
-    <div class="row">
-        <div class="col-md-12">
-
-            <!-- Status Filters -->
-            <div class="status-filter">
-                <h6><i class="fa fa-filter me-2"></i> Filter by Status</h6>
-                <div class="btn-group btn-group-sm" role="group">
-                    <button class="status-btn active" data-status="all">All Orders</button>
-                    <button class="status-btn" data-status="PENDING">Pending</button>
-                    <button class="status-btn" data-status="CONFIRMED">Confirmed</button>
-                    <button class="status-btn" data-status="PREPARING">Preparing</button>
-                    <button class="status-btn" data-status="READY">Ready</button>
-                    <button class="status-btn" data-status="OUT_FOR_DELIVERY">Out for Delivery</button>
-                    <button class="status-btn" data-status="COMPLETED">Completed</button>
-                    <button class="status-btn" data-status="CANCELLED">Cancelled</button>
+    <main class="layout-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h2>Orders Management</h2>
+                    <p class="text-muted">View and manage all customer orders</p>
                 </div>
             </div>
-
-            <!-- Orders Table -->
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5><i class="fa fa-table me-2"></i> All Orders</h5>
-                    <small>Total: <span id="adminTotalOrders">0</span></small>
-                </div>
-                <div class="card-body p-0">
-                    <table class="table table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th>Order #</th>
-                                <th>Customer</th>
-                                <th>Phone</th>
-                                <th>Status</th>
-                                <th>Items</th>
-                                <th>Total</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminOrdersTableBody">
-                            <!-- Orders will be populated by JavaScript -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
         </div>
-    </div>
-</div>
+    </main>
 
-<footer class="footer">
-    <div class="container">
+    <div class="container my-5">
         <div class="row">
-            <div class="col text-center">
-                <p>Restaurant Order Management System &copy; 2026</p>
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">All Orders</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="existingOrdersBody">
+                                    <!-- Orders will be populated by JavaScript -->
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading orders...</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
- // Sample admin orders data - in real app, fetched from: GET /api/admin/orders
- const sampleAdminOrders = [
-     {
-         orderId: 1,
-         userId: 1,
-         customerName: "John Doe",
-         customerPhone: "98765 43210",
-         status: "DELIVERED",
-         items: 3,
-         total: 450.00,
-         createdAt: "2026-12-10 14:30:00"
-     },
-     {
-         orderId: 2,
-         userId: 2,
-         customerName: "Jane Smith",
-         customerPhone: "87654 32109",
-         status: "OUT_FOR_DELIVERY",
-         items: 2,
-         total: 320.50,
-         createdAt: "2026-12-05 19:15:00"
-     },
-     {
-         orderId: 3,
-         userId: 3,
-         customerName: "Bob Johnson",
-         customerPhone: "76543 21098",
-         status: "COMPLETED",
-         items: 1,
-         total: 180.00,
-         createdAt: "2026-11-28 12:45:00"
-     },
-     {
-         orderId: 4,
-         userId: 1,
-         customerName: "Alice Williams",
-         customerPhone: "65432 10987",
-         status: "PREPARING",
-         items: 4,
-         total: 550.00,
-         createdAt: "2026-12-11 10:15:00"
-     },
-     {
-         orderId: 5,
-         userId: 2,
-         customerName: "Charlie Brown",
-         customerPhone: "54321 09876",
-         status: "CONFIRMED",
-         items: 2,
-         total: 280.00,
-         createdAt: "2026-12-10 18:30:00"
-     },
-     {
-         orderId: 6,
-         userId: 3,
-         customerName: "Diana Davis",
-         customerPhone: "43210 98765",
-         status: "PENDING",
-         items: 1,
-         total: 120.00,
-         createdAt: "2026-12-11 09:00:00"
-     }
- ];
-
- // Render admin orders table
- document.addEventListener('DOMContentLoaded', function() {
-     renderAdminOrders(sampleAdminOrders);
-     addStatusFilterListeners();
- });
-
- function renderAdminOrders(orders) {
-     const tableBody = document.getElementById('adminOrdersTableBody');
-     const totalOrdersEl = document.getElementById('adminTotalOrders');
-
-     if (!orders || orders.length === 0) {
-         tableBody.innerHTML = '<tr><td colspan="7" class="text-center py-5">No orders found</td></tr>';
-         if (totalOrdersEl) totalOrdersEl.textContent = 0;
-         return;
-     }
-
-     if (totalOrdersEl) totalOrdersEl.textContent = orders.length;
-
-     let html = '';
-     orders.forEach(order => {
-         const statusClass = getStatusClassAdmin(order.status);
-         const statusText = getStatusTextAdmin(order.status);
-
-         html += `
-             <tr class="order-row" data-order-id="${order.orderId}">
-                 <td><strong>#${order.orderId}</strong></td>
-                 <td>${order.customerName}</td>
-                 <td>${order.customerPhone}</td>
-                 <td><span class="status-badge-status ${statusClass}">${statusText}</span></td>
-                 <td>${order.items}</td>
-                 <td>₹${order.total.toFixed(2)}</td>
-                 <td>
-                     <button class="btn btn-sm btn-outline-primary view-order" data-order-id="${order.orderId}">
-                         <i class="fa fa-eye me-1"></i> View
-                     </button>
-                     <button class="btn btn-sm btn-outline-secondary update-status" data-order-id="${order.orderId}" data-bs-toggle="modal" data-bs-target="#statusModal">
-                         <i class="fa fa-edit"></i> Update
-                     </button>
-                 </td>
-             </tr>
-         `;
-     });
-
-     tableBody.innerHTML = html;
-
-     // Add event listeners for view and update buttons
-     document.querySelectorAll('.view-order').forEach(btn => {
-         btn.addEventListener('click', function() {
-             const orderId = parseInt(this.getAttribute('data-order-id'));
-             window.location.href = `admin-order-details.html?orderId=${orderId}`;
-         });
-     });
-
-     document.querySelectorAll('.update-status').forEach(btn => {
-         btn.addEventListener('click', function() {
-             const orderId = parseInt(this.getAttribute('data-order-id'));
-             openStatusModal(orderId);
-         });
-     });
- }
-
- function addStatusFilterListeners() {
-     document.querySelectorAll('.status-btn').forEach(btn => {
-         btn.addEventListener('click', function() {
-             // Update active state
-             document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
-             this.classList.add('active');
-
-             const statusFilter = this.getAttribute('data-status');
-             filterOrdersByStatus(statusFilter);
-         });
-     });
- }
-
- function filterOrdersByStatus(status) {
-     const rows = document.querySelectorAll('#adminOrdersTableBody tr.order-row');
-
-     if (status === 'all') {
-         rows.forEach(row => row.style.display = '');
-     } else {
-         rows.forEach(row => {
-             const orderStatus = row.querySelector('.status-badge-status').getAttribute('data-status');
-             if (orderStatus === status || status === 'all') {
-                 row.style.display = '';
-             } else {
-                 row.style.display = 'none';
-             }
-         });
-     }
- }
-
- function getStatusClassAdmin(status) {
-     const map = {
-         'PENDING': 'bg-secondary text-white',
-         'CONFIRMED': 'bg-warning text-black',
-         'PREPARING': 'bg-info text-white',
-         'READY': 'bg-success text-white',
-         'OUT_FOR_DELIVERY': 'bg-primary text-white',
-         'COMPLETED': 'bg-success text-white',
-         'CANCELLED': 'bg-danger text-white',
-         'DELIVERED': 'bg-success text-white'
-     };
-     return map[status] || 'bg-secondary text-white';
- }
-
- function getStatusTextAdmin(status) {
-     const map = {
-         'PENDING': 'Pending',
-         'CONFIRMED': 'Confirmed',
-         'PREPARING': 'Preparing',
-         'READY': 'Ready',
-         'OUT_FOR_DELIVERY': 'Out for Delivery',
-         'COMPLETED': 'Completed',
-         'CANCELLED': 'Cancelled',
-         'DELIVERED': 'Delivered'
-     };
-     return map[status] || status;
- }
-</script>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/admin-orders.js"></script>
 </body>
 </html>
