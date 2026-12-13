@@ -3,26 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restaurant Order System - Home</title>
+    <title>Hungry Hub - Restaurant Ordering</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.css">
 </head>
 <body>
-    <div class="container mt-4">
-        <div class="alert alert-info">
-            <h1>Welcome to Restaurant Order Management System</h1>
-            <p>Please log in to access the system.</p>
-            <hr>
-            <ul class="list-unstyled">
-                <li><strong>Customer:</strong> Log in to view menu, place orders, and track order status.</li>
-                <li><strong>Admin:</strong> Log in to manage menu, view orders, and manage restaurant operations.</li>
-                <li><strong>Kitchen Staff:</strong> Log in to view kitchen dashboard and manage orders.</li>
-            </ul>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <img src="img/logo.svg" alt="Hungry Hub" height="40">
+                <span>Hungry Hub</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.html">Menu</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">About</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="register.html">Register</a>
+                    </li>
+                </ul>
+            </div>
         </div>
-    </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Hungry Hub</h1>
+                <p class="hero-tagline">Where Hunger Meets Happiness</p>
+                <p class="hero-desc">Discover delicious food, order with ease, and track every bite from kitchen to doorstep.</p>
+                <div class="hero-cta">
+                    <a href="login.html" class="btn btn-outline-light btn-lg me-3">Login</a>
+                    <a href="register.html" class="btn btn-primary btn-lg">Order Now</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Why Hungry Hub Section -->
+    <section class="features-section">
+        <div class="container">
+            <div="text-center">
+                <h2 class="section-title">Why Hungry Hub?</h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-star"></i>
+                        </i>
+                        <h3>Fresh &amp; Delicious</h3>
+                        <p>Enjoy a wide selection of delicious meals made with fresh ingredients.</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-easel"></i>
+                        </i>
+                        <h3>Easy Ordering</h3>
+                        <p>Browse the menu and place your order in just a few clicks.</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </i>
+                        <h3>Order Tracking</h3>
+                        <p>Track your order from confirmation to completion.</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </i>
+                        <h3>Secure Payments</h3>
+                        <p>Choose from the available payment options with confidence.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Preview Section -->
+    <section class="menu-preview-section">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h2 class="section-title">Featured Items</h2>
+            </div>
+            <div class="row g-4">
+                <!-- Menu cards will be populated by JavaScript -->
+                <div class="col-12">
+                    <div class="empty-state text-center">
+                        <i class="bi bi-food text-muted fs-1 mb-3"></i>
+                        <h5>Loading menu...</h5>
+                        <p class="text-muted">The menu is being loaded. Please wait.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center">
+                <a href="menu.html" class="btn btn-outline-primary">View Full Menu</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2026 Hungry Hub. All rights reserved.</p>
+                    <p class="muted small">Food ordering and delivery</p>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/menu.js"></script>
 </body>
 </html>

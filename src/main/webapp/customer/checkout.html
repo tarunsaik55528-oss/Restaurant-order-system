@@ -3,287 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - Restaurant Order Management</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/minimal/fontawesome.min.css">
-    <style>
-        body { background: #f8f9fa; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        .navbar { background: #2c3e50; color: white; }
-        .navbar-brand { color: white; font-weight: bold; }
-        .footer { background: #2c3e50; color: #aaa; margin-top: 40px; padding: 20px 0; }
-        .card { border: none; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .toast { z-index: 1050; }
-        .price-tag { font-size: 1.2rem; font-weight: bold; color: #2c3e50; }
-        .discount-tag { color: #27ae60; font-weight: bold; }
-        .delivery-tag { color: #e67e22; font-weight: bold; }
-    </style>
+    <title>Hungry Hub - Checkout</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.css">
 </head>
 <body>
-
-<nav class="navbar navbar-expanded-lg navbar-dark fixed-top">
-    <div class="container">
-        <a class="navbar-brand" href="#"><i class="fa fa-utensils me-2"></i> Restaurant</a>
-        <div class="collapse navbar-collapse">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="orders.html">My Orders</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Menu</a></li>
-            </ul>
-            <ul class="navbar-nav">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                        <i class="fa fa-user me-2"></i> Customer
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="login.html">Logout</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
-
-<div class="container mt-5 pt-5">
-    <div class="row">
-        <div class="col-md-8 mx-auto">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h4><i class="fa fa-shopping-cart me-2"></i> Checkout</h4>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <img src="img/logo.svg" alt="Hungry Hub" height="40">
+                <span>Hungry Hub</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.html">Menu</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html">Login</a>
+                    </li>
                 </div>
-                <div class="card-body">
-                    <p class="text-muted">Review your order before placing it.</p>
+            </div>
+        </div>
+    </nav>
 
-                    <!-- Order Summary -->
-                    <div id="orderSummary" class="mb-4">
-                        <!-- Will be populated by JavaScript -->
+    <!-- Hero Section -->
+    <header class="checkout-hero-section">
+        <div class="container">
+            <div class="checkout-hero-content">
+                <h1>Checkout</h1>
+                <p>Review your order and complete the purchase</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="layout-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="checkout-box">
+                        <div class="checkout-header">
+                            <div class="logo-small">
+                                <i class="bi bi-cup-hot"></i>
+                                <span>Hungry Hub</span>
+                            </div>
+                            <h2>Order Summary</h2>
+                        </div>
+
+                        <%-- Error message --%>
+                        <div class="alert alert-danger alert-dismissible fade show" id="errorMessage" role="alert">
+                            <strong>Error:</strong> <span id="errorText"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <form id="checkoutForm">
+                            <div class="form-group">
+                                <label>Customer Name</label>
+                                <input type="text" class="form-control" id="customerName"
+                                       placeholder="Enter your full name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Customer Phone</label>
+                                <input type="tel" class="form-control" id="customerPhone"
+                                       placeholder="Enter your phone number" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Delivery Address</label>
+                                <textarea class="form-control" id="deliveryAddress"
+                                          rows="2" placeholder="Enter delivery address" required></textarea>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-4 form-group">
+                                    <label>City</label>
+                                    <input type="text" class="form-control" id="deliveryCity"
+                                           placeholder="Enter city" required>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label>Pincode</label>
+                                    <input type="text" class="form-control" id="deliveryPincode"
+                                           placeholder="Enter pincode" required>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label>Special Instructions</label>
+                                    <textarea class="form-control" id="specialInstructions"
+                                              rows="2" placeholder="e.g., No onions, extra spice"></textarea>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <h5>Payment Method</h5>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="paymentCash"
+                                       value="CASH" checked>
+                                <label class="form-check-label" for="paymentCash">
+                                    Cash on Delivery (Pay on delivery)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="paymentUPI"
+                                       value="UPI">
+                                <label class="form-check-label" for="paymentUPI">
+                                    UPI / PhonePe / Google Pay
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="paymentCard"
+                                       value="CARD">
+                                <label class="form-check-label" for="paymentCard">
+                                    Card (Credit/Debit)
+                                </label>
+                            </div>
+
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary w-100"
+                                        id="placeOrderBtn">
+                                    <span>Place Order</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="orderStatus" class="mt-3" style="display: none;"></div>
                     </div>
-
-                    <!-- Order Details Form -->
-                    <h5>Order Details</h5>
-                    <form id="checkoutForm">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label>Customer Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="customerName" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label>Customer Phone <span class="text-danger">*</span></label>
-                                <input type="tel" class="form-control" id="customerPhone" required>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-12">
-                                <label>Delivery Address <span class="text-danger">*</span></label>
-                                <textarea class="form-control" id="deliveryAddress" rows="2" required></textarea>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-4">
-                                <label>City <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="deliveryCity" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label>Pincode <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="deliveryPincode" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label>Special Instructions</label>
-                                <textarea class="form-control" id="specialInstructions" rows="2" placeholder="e.g., No onions, extra spice"></textarea>
-                            </div>
-                        </div>
-
-                        <hr class="my-4">
-
-                        <h5>Payment Method</h5>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="paymentMethod" id="paymentCash" value="CASH" checked>
-                            <label class="form-check-label" for="paymentCash">
-                                <i class="fa fa-hand-holding-usd me-2"></i> Cash on Delivery (Pay on delivery)
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="paymentMethod" id="paymentUPI" value="UPI">
-                            <label class="form-check-label" for="paymentUPI">
-                                <i class="fa fa-mobile me-2"></i> UPI / PhonePe / Google Pay
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="paymentMethod" id="paymentCard" value="CARD">
-                            <label class="form-check-label" for="paymentCard">
-                                <i class="fa fa-credit-card me-2"></i> Card (Credit/Debit)
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="paymentMethod" id="paymentNetbanking" value="NETBANKING">
-                            <label class="form-check-label" for="paymentNetbanking">
-                                <i class="fa fa-building me-2"></i> Net Banking
-                            </label>
-                        </div>
-
-                        <div class="mt-3">
-                            <button type="submit" class="btn btn-primary w-100" id="placeOrderBtn">
-                                <i class="fa fa-paper-plane me-2"></i> Place Order
-                            </button>
-                        </div>
-                    </form>
-
-                    <div id="orderStatus" class="mt-3" style="display: none;"></div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
+    </main>
 
-<footer class="footer">
-    <div class="container">
-        <div class="row">
-            <div class="col text-center">
-                <p>Restaurant Order Management System &copy; 2026</p>
-            </div>
-        </div>
-    </div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
- // Order summary data - in real app, this would be fetched from cart session
- const cartItems = [
-     <!-- Items would be populated by JavaScript from the cart session -->
- ];
-
- // Initialize order summary on page load
- document.addEventListener('DOMContentLoaded', function() {
-     updateOrderSummary();
- });
-
- function updateOrderSummary() {
-     const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-     const tax = Math.round(subtotal * 0.05 * 100) / 100;
-     const grandTotal = Math.round((subtotal + tax) * 100) / 100;
-
-     document.getElementById('subtotal').textContent = '₹' + subtotal.toFixed(2);
-     document.getElementById('taxAmount').textContent = '₹' + tax.toFixed(2);
-     document.getElementById('grandTotal').textContent = '₹' + grandTotal.toFixed(2);
-
-     // Store for form submission
-     window.currentSubtotal = subtotal;
-     window.currentTax = tax;
-     window.currentGrandTotal = grandTotal;
- }
-
- // Handle checkout form submission
- document.getElementById('checkoutForm').addEventListener('submit', function(e) {
-     e.preventDefault();
-
-     const customerName = document.getElementById('customerName').value.trim();
-     const customerPhone = document.getElementById('customerPhone').value.trim();
-     const deliveryAddress = document.getElementById('deliveryAddress').value.trim();
-     const deliveryCity = document.getElementById('deliveryCity').value.trim();
-     const deliveryPincode = document.getElementById('deliveryPincode').value.trim();
-     const specialInstructions = document.getElementById('specialInstructions').value.trim();
-     const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value;
-
-     if (!customerName || !customerPhone || !deliveryAddress || !deliveryCity || !deliveryPincode) {
-         showToast('Please fill in all required fields', 'error');
-         return;
-     }
-
-     if (!paymentMethod) {
-         showToast('Please select a payment method', 'error');
-         return;
-     }
-
-     // Show loading state
-     const placeOrderBtn = document.getElementById('placeOrderBtn');
-     placeOrderBtn.disabled = true;
-     placeOrderBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Placing order...';
-
-     // Prepare order data
-     const orderData = {
-         customerName: customerName,
-         customerPhone: customerPhone,
-         deliveryAddress: deliveryAddress,
-         deliveryCity: deliveryCity,
-         deliveryPincode: deliveryPincode,
-         specialInstructions: specialInstructions || '',
-         paymentMethod: paymentMethod,
-         subtotal: window.currentSubtotal,
-         taxAmount: window.currentTax,
-         grandTotal: window.currentGrandTotal,
-         items: cartItems
-     };
-
-     // Submit via fetch API
-     fetch('/api/orders/checkout', {
-         method: 'POST',
-         headers: {
-             'Content-Type': 'application/json',
-             // In real app, would include CSRF token or auth token
-         },
-         body: JSON.stringify(orderData)
-     })
-     .then(response => response.json())
-     .then(data => {
-         placeOrderBtn.disabled = false;
-         placeOrderBtn.innerHTML = '<i class="fa fa-paper-plane me-2"></i> Place Order';
-
-         if (data.success) {
-             // Show order confirmation
-             showOrderConfirmation(data.orderId);
-         } else {
-             showToast(data.error || 'Failed to place order', 'error');
-         }
-     })
-     .catch(error => {
-         placeOrderBtn.disabled = false;
-         placeOrderBtn.innerHTML = '<i class="fa fa-paper-plane me-2"></i> Place Order';
-         showToast('Network error - please try again', 'error');
-         console.error('Error:', error);
-     });
- });
-
- function showOrderConfirmation(orderId) {
-     const checkoutSection = document.getElementById('checkoutSection');
-     const confirmationSection = document.getElementById('confirmationSection');
-
-     if (confirmationSection) {
-         confirmationSection.style.display = 'block';
-         checkoutSection.style.display = 'none';
-     } else {
-         // Redirect to confirmation page
-         window.location.href = 'order-confirmation.html?orderId=' + orderId;
-     }
- }
-
- function showToast(message, type) {
-     const toastContainer = document.getElementById('toastContainer');
-     if (!toastContainer) {
-         // Create toast container
-         const container = document.createElement('div');
-         container.id = 'toastContainer';
-         container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
-         container.style.zIndex = '1090';
-         container.innerHTML = `
-             <div id="liveToast" class="toast" role="alert" aria-live="polite" aria-atomic="true">
-                 <div class="toast-header">
-                     <i class="fa fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
-                     <strong class="me-2">${type === 'success' ? 'Success' : 'Error'}</strong>
-                     <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-                 </div>
-                 <div class="toast-body">
-                     ${message}
-                 </div>
-             </div>
-         `;
-         document.body.appendChild(container);
-     }
-
-     const toastEl = document.getElementById('liveToast') || document.getElementById('toastContainer').firstElementChild;
-     if (toastEl) {
-         const newToast = new bootstrap.Toast(toastEl);
-         newToast.show();
-     }
- }
-</script>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
 </body>
 </html>
