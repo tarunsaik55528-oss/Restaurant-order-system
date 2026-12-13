@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            if (!ValidationUtil.isValidEmail(email)) {
+            if (!/^[A-Za-z0-9+_.-]+@(.+)$/.test(email)) {
                 showMessage('registerMessage', 'Invalid email format', 'error');
                 return;
             }
