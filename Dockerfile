@@ -48,10 +48,8 @@ COPY --from=build /app/target/ROOT.war /usr/local/tomcat/webapps/ROOT.war
 # ============================================================
 # TOMCAT CONFIGURATION
 # ============================================================
-# Create the appropriate directory structure for the ROOT webapp
-RUN mkdir -p /usr/local/tomcat/webapps/ROOT/META-INF
-
-# Ensure Tomcat listens on 0.0.0.0 and uses the PORT environment variable
+# Tomcat automatically deploys and explodes ROOT.war on startup
+# No manual directory creation needed
 # Render provides the PORT env var
 RUN sed -i 's/port="8080"/port="8088"/' /usr/local/tomcat/conf/server.xml || true
 # Note: Tomcat official image already configures itself to use $PORT env var
