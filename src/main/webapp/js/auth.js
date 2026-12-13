@@ -3,23 +3,25 @@
 
 /**
  * Register a new user.
- * Sends POST request to /api/auth/register
+ * Sends POST request to /auth?action=register (AuthController)
  */
-async function registerUser(name, email, password) {
+async function registerUser(name, email, password, phone, address) {
     const formData = {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password: password,
-        confirmPassword: password // Will be validated on server
+        phone: phone,
+        address: address,
+        action: 'register'
     };
 
     try {
-        const response = await fetch('/api/auth/register', {
+        const response = await fetch('/auth', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: JSON.stringify(formData)
+            body: new URLSearchParams(formData)
         });
 
         const result = await response.json();
@@ -45,21 +47,22 @@ async function registerUser(name, email, password) {
 
 /**
  * Login a user.
- * Sends POST request to /api/auth/login
+ * Sends POST request to /auth?action=login (AuthController)
  */
 async function loginUser(email, password) {
     const formData = {
         email: email.trim(),
-        password: password
+        password: password,
+        action: 'login'
     };
 
     try {
-        const response = await fetch('/api/auth/login', {
+        const response = await fetch('/auth', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: JSON.stringify(formData)
+            body: new URLSearchParams(formData)
         });
 
         const result = await response.json();
@@ -86,14 +89,14 @@ async function loginUser(email, password) {
 
 /**
  * Logout the user.
- * Sends POST request to /api/auth/logout
+ * Sends POST request to /auth?action=logout (AuthController)
  */
 async function logoutUser() {
     try {
-        const response = await fetch('/api/auth/logout', {
+        const response = await fetch('/auth?action=logout', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded',
             }
         });
 
@@ -198,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            registerUser(name, email, password);
+            registerUser(name, email, password, phone, address);
         });
 
         // Toggle password visibility

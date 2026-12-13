@@ -14,6 +14,8 @@ import com.restaurant.util.ValidationUtil;
  * private String passwordHash;
  * private String role;
  * private boolean active;
+ * private String phone;
+ * private String address;
  */
 public class User {
 
@@ -23,6 +25,8 @@ public class User {
     private String passwordHash;
     private String role;
     private boolean active;
+    private String phone;
+    private String address;
 
     // Default constructor
     public User() {
@@ -135,6 +139,34 @@ public class User {
     }
 
     /**
+     * Get phone number.
+     */
+    public String getPhone() {
+        return phone;
+    }
+
+    /**
+     * Set phone number.
+     */
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    /**
+     * Get address.
+     */
+    public String getAddress() {
+        return address;
+    }
+
+    /**
+     * Set address.
+     */
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    /**
      * Get user summary for display (does NOT include password or hash).
      * Demonstrates: Method returning sanitized data for frontend
      */
@@ -150,6 +182,8 @@ public class User {
                 ", email='" + email + '\'' +
                 ", role='" + role + '\'' +
                 ", active=" + active +
+                ", phone='" + phone + '\'' +
+                ", address='" + address + '\'' +
                 '}';
     }
 }

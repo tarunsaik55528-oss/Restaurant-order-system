@@ -43,13 +43,15 @@ public class Customer extends User {
     }
 
     // Parameterized constructor - calls super with User fields
-    public Customer(String name, String email, String passwordHash, String role) {
+    public Customer(String name, String email, String passwordHash, String role, String phone, String address) {
         // Set via User base class setters
         this.setName(name);
         this.setEmail(email);
         this.setPasswordHash(passwordHash);
         this.setRole(role);
         this.setActive(true);
+        this.setPhone(phone);
+        this.setAddress(address);
         this.loyaltyPoints = 0;
         this.totalOrders = 0;
         // customerId will be set by DB after persist

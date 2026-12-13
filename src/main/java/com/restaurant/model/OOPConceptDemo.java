@@ -29,7 +29,7 @@ public class OOPConceptDemo {
         // 2. OBJECT demonstration
         // ==========================================
         System.out.println("\n2. OBJECT: Creating and using objects");
-        Customer customer = new Customer("John Doe", "john@example.com", "hashed_password_123", "CUSTOMER");
+        Customer customer = new Customer("John Doe", "john@example.com", "hashed_password_123", "CUSTOMER", "555-123-4567", "123 Main Street");
         System.out.println("   Created Customer object: " + customer.getName());
         System.out.println("   Customer email: " + customer.getEmail());
         System.out.println("   Account age (days): " + customer.getAccountAgeDays());

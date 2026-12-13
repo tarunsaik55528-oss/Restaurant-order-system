@@ -39,8 +39,8 @@ public class UserDAO {
             return false;
         }
 
-        String sql = "INSERT INTO users (name, email, password_hash, role, is_active) "
-                + "VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (name, email, password_hash, role, is_active, phone, address) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, user.getName());
@@ -48,6 +48,8 @@ public class UserDAO {
             pstmt.setString(3, user.getPasswordHash());
             pstmt.setString(4, user.getRole());
             pstmt.setBoolean(5, user.isActive());
+            pstmt.setString(6, user.getPhone());
+            pstmt.setString(7, user.getAddress());
 
             int rowsAffected = pstmt.executeUpdate();
             if (rowsAffected > 0) {
