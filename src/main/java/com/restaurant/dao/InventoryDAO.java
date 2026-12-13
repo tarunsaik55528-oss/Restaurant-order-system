@@ -1,13 +1,18 @@
 package com.restaurant.dao;
 
 import com.restaurant.model.Ingredient;
+import com.restaurant.model.IngredientUnit;
+import com.restaurant.model.InventoryLog;
+import com.restaurant.model.InventoryChangeType;
+import com.restaurant.service.WastageService;
 import com.restaurant.util.DatabaseConnection;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+
+import java.math.BigDecimal;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Data Access Object for Inventory operations.
@@ -15,6 +20,8 @@ import java.util.List;
  * shows inventory deduction and restoration with validation.
  */
 public class InventoryDAO {
+
+    private static final Logger logger = Logger.getLogger(InventoryDAO.class.getName());
 
     private Connection connection;
 
@@ -37,18 +44,17 @@ public class InventoryDAO {
                 Ingredient ingredient = new Ingredient();
                 ingredient.setIngredientId(rs.getInt("ingredient_id"));
                 ingredient.setIngredientName(rs.getString("ingredient_name"));
-                ingredient.setQuantity(rs.getDouble("quantity"));
-                ingredient.setUnit(rs.getString("unit"));
-                ingredient.setMinimumStock(rs.getDouble("minimum_stock"));
-                ingredient.setUnitPrice(rs.getDouble("unit_price"));
-                ingredient.setPerishable(rs.getBoolean("is_perishable"));
+                ingredient.setCurrentStock(BigDecimal.valueOf(rs.getDouble("quantity")));
+                ingredient.setUnit(IngredientUnit.valueOf(rs.getString("unit").toUpperCase()));
+                ingredient.setMinimumStock(BigDecimal.valueOf(rs.getDouble("minimum_stock")));
                 ingredient.setSupplier(rs.getString("supplier"));
-                ingredient.setLastRestocked(rs.getDate("last_restocked") != null
-                        ? rs.getDate("last_restocked").toLocalDate() : null);
+                java.time.LocalDateTime lastRestocked = rs.getTimestamp("last_restocked") != null
+                        ? rs.getTimestamp("last_restocked").toLocalDateTime() : null;
+                ingredient.setLastRestocked(lastRestocked);
                 ingredients.add(ingredient);
             }
         } catch (SQLException e) {
-            System.err.println("Error getting all ingredients: " + e.getMessage());
+            logger.log(Level.SEVERE, "Error getting all ingredients: " + e.getMessage(), e);
         }
         return ingredients;
     }
@@ -68,198 +74,67 @@ public class InventoryDAO {
                     Ingredient ingredient = new Ingredient();
                     ingredient.setIngredientId(rs.getInt("ingredient_id"));
                     ingredient.setIngredientName(rs.getString("ingredient_name"));
-                    ingredient.setQuantity(rs.getDouble("quantity"));
-                    ingredient.setUnit(rs.getString("unit"));
-                    ingredient.setMinimumStock(rs.getDouble("minimum_stock"));
-                    ingredient.setUnitPrice(rs.getDouble("unit_price"));
-                    ingredient.setPerishable(rs.getBoolean("is_perishable"));
+                    ingredient.setCurrentStock(BigDecimal.valueOf(rs.getDouble("quantity")));
+                    ingredient.setUnit(IngredientUnit.valueOf(rs.getString("unit").toUpperCase()));
+                    ingredient.setMinimumStock(BigDecimal.valueOf(rs.getDouble("minimum_stock")));
                     ingredient.setSupplier(rs.getString("supplier"));
-                    ingredient.setLastRestocked(rs.getDate("last_restocked") != null
-                            ? rs.getDate("last_restocked").toLocalDate() : null);
+                    java.time.LocalDateTime lastRestocked = rs.getTimestamp("last_restocked") != null
+                            ? rs.getTimestamp("last_restocked").toLocalDateTime() : null;
+                    ingredient.setLastRestocked(lastRestocked);
                     return ingredient;
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Error getting ingredient by ID: " + e.getMessage());
+            logger.log(Level.SEVERE, "Error getting ingredient by ID: " + e.getMessage(), e);
         }
         return null;
     }
 
     /**
-     * Get ingredient by name.
-     * Demonstrates: Method with SELECT and WHERE clause
+     * Update ingredient stock.
+     * Demonstrates: Method with UPDATE and PreparedStatement
      */
-    public Ingredient getIngredientByName(String name) {
-        String sql = "SELECT * FROM ingredients WHERE ingredient_name = ?";
+    public boolean updateStock(Connection conn, int ingredientId, BigDecimal newStock) {
+        String sql = "UPDATE ingredients SET quantity = ?, minimum_stock = ? WHERE ingredient_id = ?";
 
-        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setString(1, name);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    Ingredient ingredient = new Ingredient();
-                    ingredient.setIngredientId(rs.getInt("ingredient_id"));
-                    ingredient.setIngredientName(rs.getString("ingredient_name"));
-                    ingredient.setQuantity(rs.getDouble("quantity"));
-                    ingredient.setUnit(rs.getString("unit"));
-                    ingredient.setMinimumStock(rs.getDouble("minimum_stock"));
-                    ingredient.setUnitPrice(rs.getDouble("unit_price"));
-                    ingredient.setPerishable(rs.getBoolean("is_perishable"));
-                    ingredient.setSupplier(rs.getString("supplier"));
-                    ingredient.setLastRestocked(rs.getDate("last_restocked") != null
-                            ? rs.getDate("last_restocked").toLocalDate() : null);
-                    return ingredient;
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Error getting ingredient by name: " + e.getMessage());
-        }
-        return null;
-    }
-
-    /**
-     * Update ingredient stock (deduct or add).
-     * Demonstrates: Method with UPDATE and business logic for stock management
-     * Returns true if successful, false if insufficient stock
-     */
-    public boolean updateStock(int ingredientId, double quantityToDeduct, String action) {
-        if (quantityToDeduct <= 0) {
-            return false;
-        }
-
-        Ingredient ingredient = getIngredientById(ingredientId);
-        if (ingredient == null) {
-            return false;
-        }
-
-        boolean success = false;
-
-        switch (action) {
-            case "DEDUCT":
-                // Check if sufficient stock available
-                if (ingredient.getQuantity() >= quantityToDeduct) {
-                    double newQuantity = ingredient.getQuantity() - quantityToDeduct;
-                    String sql = "UPDATE ingredients SET quantity = ? WHERE ingredient_id = ?";
-
-                    try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-                        pstmt.setDouble(1, newQuantity);
-                        pstmt.setInt(2, ingredientId);
-
-                        int rowsAffected = pstmt.executeUpdate();
-                        if (rowsAffected > 0) {
-                            // Create inventory log
-                            createInventoryLog(ingredientId, quantityToDeduct, "DEDUCT", "ORDER");
-                            ingredient.setQuantity(newQuantity);
-                            success = true;
-                        }
-                    } catch (SQLException e) {
-                        System.err.println("Error deducting stock: " + e.getMessage());
-                    }
-                } else {
-                    System.err.println("Insufficient stock for ingredient: " + ingredient.getIngredientName());
-                    System.err.println("Available: " + ingredient.getQuantity() + ", Required: " + quantityToDeduct);
-                }
-                break;
-
-            case "ADD":
-                double addQuantity = ingredient.getQuantity() + quantityToDeduct;
-                String addSql = "UPDATE ingredients SET quantity = ? WHERE ingredient_id = ?";
-
-                try (PreparedStatement pstmt = connection.prepareStatement(addSql)) {
-                    pstmt.setDouble(1, addQuantity);
-                    pstmt.setInt(2, ingredientId);
-
-                    int rowsAffected = pstmt.executeUpdate();
-                    if (rowsAffected > 0) {
-                        // Create inventory log
-                        createInventoryLog(ingredientId, quantityToDeduct, "ADD", "RESTOCK");
-                        ingredient.setQuantity(addQuantity);
-                        success = true;
-                    }
-                } catch (SQLException e) {
-                    System.err.println("Error adding stock: " + e.getMessage());
-                }
-                break;
-
-            case "RESTORE":
-                // Restore previous quantity (e.g., after order cancellation)
-                // In a full implementation, would reference the inventory log
-                String restoreSql = "UPDATE ingredients SET quantity = ? WHERE ingredient_id = ?";
-
-                try (PreparedStatement pstmt = connection.prepareStatement(restoreSql)) {
-                    // For demo, restore to minimum stock + some amount
-                    pstmt.setDouble(1, ingredient.getMinimumStock() + quantityToDeduct);
-                    pstmt.setInt(2, ingredientId);
-
-                    int rowsAffected = pstmt.executeUpdate();
-                    if (rowsAffected > 0) {
-                        createInventoryLog(ingredientId, quantityToDeduct, "RESTORE", "ADJUSTMENT");
-                        ingredient.setQuantity(ingredient.getMinimumStock() + quantityToDeduct);
-                        success = true;
-                    }
-                } catch (SQLException e) {
-                    System.err.println("Error restoring stock: " + e.getMessage());
-                }
-                break;
-
-            default:
-                System.err.println("Invalid action: " + action);
-                break;
-        }
-
-        return success;
-    }
-
-    /**
-     * Create inventory log entry.
-     * Demonstrates: Method with INSERT and audit trail
-     */
-    private boolean createInventoryLog(int ingredientId, double quantityChanged, String action,
-                                       String referenceType) {
-        String sql = "INSERT INTO inventory_logs (ingredient_id, quantity_changed, action, reference_id, created_at) "
-                + "VALUES (?, ?, ?, ?, NOW())";
-
-        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setInt(1, ingredientId);
-            pstmt.setDouble(2, quantityChanged);
-            pstmt.setString(3, action);
-            pstmt.setInt(4, 0); // reference_id - in full app would be order ID
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setBigDecimal(1, newStock);
+            pstmt.setBigDecimal(2, newStock != null ? newStock : BigDecimal.ZERO);
+            pstmt.setInt(3, ingredientId);
 
             int rowsAffected = pstmt.executeUpdate();
             return rowsAffected > 0;
         } catch (SQLException e) {
-            System.err.println("Error creating inventory log: " + e.getMessage());
+            logger.log(Level.SEVERE, "Error updating ingredient stock: " + e.getMessage(), e);
             return false;
         }
     }
 
     /**
-     * Get low stock ingredients.
-     * Demonstrates: Method with WHERE clause filtering for minimum stock
+     * Create inventory log.
+     * Demonstrates: Method with INSERT, PreparedStatement, and inventory tracking
      */
-    public java.util.List<Ingredient> getLowStockIngredients() {
-        String sql = "SELECT * FROM ingredients WHERE quantity <= minimum_stock ORDER BY ingredient_name";
-        java.util.List<Ingredient> lowStock = new java.util.ArrayList<>();
+    public boolean createInventoryLog(Connection conn, InventoryLog log) {
+        String sql = "INSERT INTO inventory_logs (ingredient_id, change_type, quantity, previous_stock, new_stock, reference_type, reference_id, notes, created_by) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (PreparedStatement pstmt = connection.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery()) {
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, log.getIngredientId());
+            pstmt.setString(2, log.getChangeType() != null ? log.getChangeType().name() : "");
+            pstmt.setBigDecimal(3, log.getQuantity() != null ? log.getQuantity() : BigDecimal.ZERO);
+            pstmt.setBigDecimal(4, log.getPreviousStock() != null ? log.getPreviousStock() : BigDecimal.ZERO);
+            pstmt.setBigDecimal(5, log.getNewStock() != null ? log.getNewStock() : BigDecimal.ZERO);
+            pstmt.setString(6, log.getReferenceType() != null ? log.getReferenceType() : "");
+            pstmt.setInt(7, log.getReferenceId());
+            pstmt.setString(8, log.getNotes() != null ? log.getNotes() : "");
+            pstmt.setInt(9, log.getCreatedBy());
 
-            while (rs.next()) {
-                Ingredient ingredient = new Ingredient();
-                ingredient.setIngredientId(rs.getInt("ingredient_id"));
-                ingredient.setIngredientName(rs.getString("ingredient_name"));
-                ingredient.setQuantity(rs.getDouble("quantity"));
-                ingredient.setUnit(rs.getString("unit"));
-                ingredient.setMinimumStock(rs.getDouble("minimum_stock"));
-                ingredient.setUnitPrice(rs.getDouble("unit_price"));
-                ingredient.setPerishable(rs.getBoolean("is_perishable"));
-                ingredient.setSupplier(rs.getString("supplier"));
-                lowStock.add(ingredient);
-            }
+            int rowsAffected = pstmt.executeUpdate();
+            return rowsAffected > 0;
         } catch (SQLException e) {
-            System.err.println("Error getting low stock ingredients: " + e.getMessage());
+            logger.log(Level.SEVERE, "Error creating inventory log: " + e.getMessage(), e);
+            return false;
         }
-        return lowStock;
     }
 
     /**
@@ -278,31 +153,114 @@ public class InventoryDAO {
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
-                    Object[] entry = new Object[5];
-                    entry[0] = rs.getInt("log_id");
-                    entry[1] = rs.getInt("ingredient_id");
-                    entry[2] = rs.getDouble("quantity_changed");
-                    entry[3] = rs.getString("action");
-                    entry[4] = rs.getTimestamp("created_at");
-                    history.add(entry);
+                    Object[] row = new Object[12];
+                    row[0] = rs.getInt("log_id");
+                    row[1] = rs.getInt("ingredient_id");
+                    row[2] = rs.getString("change_type");
+                    row[3] = rs.getBigDecimal("quantity");
+                    row[4] = rs.getBigDecimal("previous_stock");
+                    row[5] = rs.getBigDecimal("new_stock");
+                    row[6] = rs.getString("reference_type");
+                    row[7] = rs.getInt("reference_id");
+                    row[8] = rs.getString("notes");
+                    row[9] = rs.getInt("created_by");
+                    row[10] = rs.getTimestamp("created_at");
+                    row[11] = rs.getString("ingredient_name");
+                    history.add(row);
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Error getting ingredient history: " + e.getMessage());
+            logger.log(Level.SEVERE, "Error getting ingredient history: " + e.getMessage(), e);
         }
         return history;
     }
 
     /**
-     * Close the database connection.
+     * Get low stock ingredients.
+     * Demonstrates: Method with WHERE clause filtering for minimum stock
      */
-    public void close() {
-        try {
-            if (connection != null && !connection.isClosed()) {
-                connection.close();
+    public java.util.List<Ingredient> getLowStockIngredients() {
+        String sql = "SELECT * FROM ingredients WHERE quantity <= minimum_stock ORDER BY ingredient_name";
+        java.util.List<Ingredient> lowStock = new java.util.ArrayList<>();
+
+        try (PreparedStatement pstmt = connection.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+                Ingredient ingredient = new Ingredient();
+                ingredient.setIngredientId(rs.getInt("ingredient_id"));
+                ingredient.setIngredientName(rs.getString("ingredient_name"));
+                ingredient.setCurrentStock(BigDecimal.valueOf(rs.getDouble("quantity")));
+                ingredient.setUnit(IngredientUnit.valueOf(rs.getString("unit").toUpperCase()));
+                ingredient.setMinimumStock(BigDecimal.valueOf(rs.getDouble("minimum_stock")));
+                ingredient.setSupplier(rs.getString("supplier"));
+                java.time.LocalDateTime lastRestocked = rs.getTimestamp("last_restocked") != null
+                        ? rs.getTimestamp("last_restocked").toLocalDateTime() : null;
+                ingredient.setLastRestocked(lastRestocked);
+                lowStock.add(ingredient);
             }
         } catch (SQLException e) {
-            System.err.println("Error closing connection: " + e.getMessage());
+            logger.log(Level.SEVERE, "Error getting low stock ingredients: " + e.getMessage(), e);
         }
+        return lowStock;
+    }
+
+    /**
+     * Get ingredients by food item.
+     * Demonstrates: Method with SELECT and JOIN
+     */
+    public java.util.List<Ingredient> getIngredientsByFoodItem(Connection conn, int foodItemId) throws SQLException {
+        List<Ingredient> list = new ArrayList<>();
+        String sql = "SELECT i.*, fi.quantity_required, fi.unit FROM ingredients i JOIN food_ingredients fi ON i.ingredient_id = fi.ingredient_id WHERE fi.food_item_id = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, foodItemId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    Ingredient ing = new Ingredient();
+                    ing.setIngredientId(rs.getInt("ingredient_id"));
+                    ing.setIngredientName(rs.getString("ingredient_name"));
+                    ing.setCurrentStock(BigDecimal.valueOf(rs.getDouble("quantity")));
+                    ing.setUnit(IngredientUnit.valueOf(rs.getString("unit")));
+                    ing.setMinimumStock(BigDecimal.valueOf(rs.getDouble("minimum_stock")));
+                    ing.setUnitPrice(BigDecimal.valueOf(rs.getDouble("unit_price")));
+                    ing.setPerishable(rs.getBoolean("is_perishable"));
+                    ing.setSupplier(rs.getString("supplier"));
+                    list.add(ing);
+                }
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Get all inventory logs.
+     * Demonstrates: Method with SELECT and ORDER BY
+     */
+    public java.util.List<Object[]> getInventoryLogs(Connection conn) {
+        String sql = "SELECT * FROM inventory_logs ORDER BY created_at DESC";
+        java.util.List<Object[]> logs = new java.util.ArrayList<>();
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+                Object[] row = new Object[11];
+                row[0] = rs.getInt("log_id");
+                row[1] = rs.getInt("ingredient_id");
+                row[2] = rs.getString("change_type");
+                row[3] = rs.getBigDecimal("quantity");
+                row[4] = rs.getBigDecimal("previous_stock");
+                row[5] = rs.getBigDecimal("new_stock");
+                row[6] = rs.getString("reference_type");
+                row[7] = rs.getInt("reference_id");
+                row[8] = rs.getString("notes");
+                row[9] = rs.getInt("created_by");
+                row[10] = rs.getTimestamp("created_at");
+                logs.add(row);
+            }
+        } catch (SQLException e) {
+            logger.log(Level.SEVERE, "Error getting inventory logs: " + e.getMessage(), e);
+        }
+        return logs;
     }
 }

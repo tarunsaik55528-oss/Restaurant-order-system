@@ -1,5 +1,6 @@
 package com.restaurant.filter;
 
+import com.restaurant.model.User;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
@@ -42,14 +43,14 @@ public class RoleAuthorizationFilter implements Filter {
             return;
         }
 
-        UserRole userRole = loggedInUser.getRole();
+        String userRole = loggedInUser.getRole();
 
         // ==========================================
         // ROLE-BASED AUTHORIZATION RULES
         // ==========================================
 
         // CUSTOMER role rules
-        if (userRole.equals("CUSTOMER")) {
+        if ("CUSTOMER".equals(userRole)) {
             // Customer can access customer-facing endpoints
             // Customer cannot access admin-only endpoints
             if (requestUri.startsWith("/admin/") || requestUri.contains("/api/admin")) {
@@ -70,13 +71,13 @@ public class RoleAuthorizationFilter implements Filter {
         }
 
         // ADMIN role rules
-        else if (userRole.equals("ADMIN")) {
+        else if ("ADMIN".equals(userRole)) {
             // Admin can access everything - no restrictions needed
             // Admin has full access to admin, kitchen, and customer areas
         }
 
         // KITCHEN role rules
-        else if (userRole.equals("KITCHEN")) {
+        else if ("KITCHEN".equals(userRole)) {
             // Kitchen staff cannot access admin-only endpoints
             if (requestUri.startsWith("/admin/") || requestUri.contains("/api/admin")) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);

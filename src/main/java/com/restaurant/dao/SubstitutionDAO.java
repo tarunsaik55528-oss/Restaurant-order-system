@@ -17,7 +17,7 @@ public class SubstitutionDAO {
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, substitution.getIngredientId());
             pstmt.setInt(2, substitution.getSubstituteIngredientId());
-            pstmt.setBigDecimal(3, substitution.getConversionRatio() != null ? substitution.getConversionRatio() : new java.math.BigDecimal("1.00"));
+            pstmt.setDouble(3, substitution.getConversionRatio());
             pstmt.setBoolean(4, substitution.isActive());
             return pstmt.executeUpdate() > 0;
         }
@@ -36,7 +36,7 @@ public class SubstitutionDAO {
                     IngredientSubstitution sub = new IngredientSubstitution();
                     sub.setIngredientId(rs.getInt("ingredient_id"));
                     sub.setSubstituteIngredientId(rs.getInt("substitute_ingredient_id"));
-                    sub.setConversionRatio(rs.getBigDecimal("conversion_ratio"));
+                    sub.setConversionRatio(rs.getDouble("conversion_ratio"));
                     sub.setActive(rs.getBoolean("is_active"));
                     list.add(sub);
                 }

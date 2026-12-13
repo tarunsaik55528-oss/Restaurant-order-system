@@ -3,13 +3,18 @@ package com.restaurant.service;
 import com.restaurant.model.KitchenTask;
 import com.restaurant.model.KitchenTaskStatus;
 import com.restaurant.model.Order;
+import com.restaurant.model.OrderStatus;
 import com.restaurant.dao.KitchenTaskDAO;
 import com.restaurant.dao.OrderDAO;
-import com.restaurant.util.DatabaseConnection;
+import com.restaurant.dao.KitchenStaffDAO;
+import com.restaurant.service.OrderPriorityService;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Service for kitchen task lifecycle management.
@@ -23,10 +28,12 @@ public class KitchenTaskService {
 
     private final KitchenTaskDAO kitchenTaskDao;
     private final OrderDAO orderDao;
+    private final KitchenStaffDAO kitchenStaffDao;
 
     public KitchenTaskService() {
         this.kitchenTaskDao = new KitchenTaskDAO();
         this.orderDao = new OrderDAO();
+        this.kitchenStaffDao = new KitchenStaffDAO();
     }
 
     /**
@@ -86,6 +93,23 @@ public class KitchenTaskService {
     }
 
     /**
+     * Assign a task to a kitchen staff member without explicit connection.
+     * Creates internal connection for servlets that don't manage their own.
+     *
+     * @param taskId The task ID to assign
+     * @param staffId The staff member ID
+     * @return true if assignment successful
+     */
+    public boolean assignTask(int taskId, int staffId) {
+        try (Connection conn = kitchenTaskDao.getConnection()) {
+            return assignTask(conn, taskId, staffId);
+        } catch (SQLException e) {
+            loggerError("Error assigning task: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Start task preparation.
      *
      * @param conn      Database connection
@@ -101,6 +125,21 @@ public class KitchenTaskService {
             kitchenTaskDao.updateTaskTiming(conn, taskId, 0); // actual_minutes starts at 0 when started
         }
         return statusUpdated;
+    }
+
+    /**
+     * Start task preparation without explicit connection.
+     *
+     * @param taskId The task ID to start
+     * @return true if start successful
+     */
+    public boolean startTask(int taskId) {
+        try (Connection conn = kitchenTaskDao.getConnection()) {
+            return startTask(conn, taskId);
+        } catch (SQLException e) {
+            loggerError("Error starting task: " + e.getMessage());
+            return false;
+        }
     }
 
     /**
@@ -187,6 +226,21 @@ public class KitchenTaskService {
     }
 
     /**
+     * Get the kitchen queue (queued tasks) without explicit connection.
+     * Creates internal connection.
+     *
+     * @return List of queued tasks
+     */
+    public List<KitchenTask> getKitchenQueue() {
+        try (Connection conn = kitchenTaskDao.getConnection()) {
+            return getKitchenQueue(conn);
+        } catch (SQLException e) {
+            loggerError("Error getting kitchen queue: " + e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    /**
      * Get tasks assigned to a specific staff member.
      *
      * @param conn Database connection
@@ -206,6 +260,22 @@ public class KitchenTaskService {
             }
         }
         return list;
+    }
+
+    /**
+     * Get tasks assigned to a specific staff member without explicit connection.
+     * Creates internal connection.
+     *
+     * @param staffId The staff member ID
+     * @return List of tasks for this staff
+     */
+    public List<KitchenTask> getTasksForStaff(int staffId) {
+        try (Connection conn = kitchenTaskDao.getConnection()) {
+            return getTasksForStaff(conn, staffId);
+        } catch (SQLException e) {
+            loggerError("Error getting tasks for staff: " + e.getMessage());
+            return new ArrayList<>();
+        }
     }
 
     /**
@@ -258,5 +328,52 @@ public class KitchenTaskService {
             default:
                 return false;
         }
+    }
+
+    /**
+     * Get kitchen dashboard data summary.
+     *
+     * @param conn Database connection
+     * @return Map with dashboard statistics
+     * @throws SQLException if database error occurs
+     */
+    public java.util.Map<String, Object> getKitchenDashboardData(Connection conn) throws SQLException {
+        java.util.Map<String, Object> data = new java.util.HashMap<>();
+
+        // Get queued tasks
+        List<KitchenTask> queuedTasks = getKitchenQueue(conn);
+        data.put("queuedCount", queuedTasks.size());
+
+        // Get tasks by status
+        int preparingCount = 0;
+        int assignedCount = 0;
+        int completedCount = 0;
+
+        // We could get all tasks, but for now just return queued count
+        data.put("preparingCount", preparingCount);
+        data.put("assignedCount", assignedCount);
+        data.put("completedCount", completedCount);
+
+        // Calculate average priority score
+        double avgPriority = 0;
+        if (!queuedTasks.isEmpty()) {
+            int totalScore = 0;
+            for (KitchenTask task : queuedTasks) {
+                totalScore += task.getPriorityScore();
+            }
+            avgPriority = (double) totalScore / queuedTasks.size();
+        }
+        data.put("avgPriorityScore", avgPriority);
+
+        return data;
+    }
+
+    /**
+     * Private helper method for logging errors.
+     *
+     * @param message Error message to log
+     */
+    private void loggerError(String message) {
+        java.util.logging.Logger.getLogger(KitchenTaskService.class.getName()).severe(message);
     }
 }

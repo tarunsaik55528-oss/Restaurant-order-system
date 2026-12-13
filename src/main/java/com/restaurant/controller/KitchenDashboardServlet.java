@@ -6,6 +6,8 @@ import com.restaurant.model.KitchenStaff;
 import com.restaurant.service.KitchenTaskService;
 import com.restaurant.service.KitchenAssignmentService;
 import com.restaurant.util.DatabaseConnection;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;

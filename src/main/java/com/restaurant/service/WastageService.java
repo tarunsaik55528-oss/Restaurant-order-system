@@ -2,6 +2,7 @@ package com.restaurant.service;
 
 import com.restaurant.dao.WastageDAO;
 import com.restaurant.dao.InventoryDAO;
+import com.restaurant.dao.IngredientDAO;
 import com.restaurant.model.Ingredient;
 import com.restaurant.model.InventoryLog;
 import com.restaurant.model.WastageLog;
@@ -110,9 +111,46 @@ public class WastageService {
      * @return Map of ingredient to wastage data
      * @throws SQLException if database error occurs
      */
+    @SuppressWarnings("unchecked")
     public Map<String, Object> getWastageReport(Connection conn) throws SQLException {
-        List<WastageLog> logs = inventoryDao.getInventoryLogs(conn);
-        // Simplified report generation
-        return new java.util.HashMap<>();
+        List<Object[]> logs = inventoryDao.getInventoryLogs(conn);
+        // Convert Object[] results to WastageLog objects
+        java.util.List<WastageLog> wastageLogs = new java.util.ArrayList<>();
+        for (Object[] row : logs) {
+            WastageLog log = new WastageLog() {
+                private int ingredientId = (Integer) row[1];
+                private BigDecimal quantity = (BigDecimal) row[3];
+                private WastageReason reason = null;
+                private String notes = (String) row[8];
+                private int recordedBy = (Integer) row[9];
+                // Implement all methods of WastageLog interface
+                @Override
+                public int getIngredientId() { return ingredientId; }
+                @Override
+                public void setIngredientId(int ingredientId) { this.ingredientId = ingredientId; }
+                @Override
+                public BigDecimal getQuantity() { return quantity; }
+                @Override
+                public void setQuantity(BigDecimal quantity) { this.quantity = quantity; }
+                @Override
+                public WastageReason getReason() { return reason; }
+                @Override
+                public void setReason(WastageReason reason) { this.reason = reason; }
+                @Override
+                public String getNotes() { return notes; }
+                @Override
+                public void setNotes(String notes) { this.notes = notes; }
+                @Override
+                public int getRecordedBy() { return recordedBy; }
+                @Override
+                public void setRecordedBy(int recordedBy) { this.recordedBy = recordedBy; }
+            };
+            wastageLogs.add(log);
+        }
+        // Generate report map
+        java.util.Map<String, Object> report = new java.util.HashMap<>();
+        report.put("totalWastageEntries", wastageLogs.size());
+        report.put("wastageLogs", wastageLogs);
+        return report;
     }
 }

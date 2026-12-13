@@ -14,11 +14,13 @@ public class Payment {
     private String paymentMethod;
     private String paymentStatus;
     private LocalDateTime paidAt;
+    private LocalDateTime createdAt;
     private String transactionId;
 
     // Default constructor
     public Payment() {
         this.paidAt = LocalDateTime.now();
+        this.createdAt = LocalDateTime.now();
         this.paymentStatus = "PENDING";
     }
 
@@ -110,6 +112,14 @@ public class Payment {
 
     public void setTransactionId(String transactionId) {
         this.transactionId = transactionId;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     /**

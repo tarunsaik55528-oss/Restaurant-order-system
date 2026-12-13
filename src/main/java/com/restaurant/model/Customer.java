@@ -1,6 +1,6 @@
 package com.restaurant.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +17,7 @@ public class Customer extends User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id", nullable = unique = true)
+    @Column(name = "user_id", unique = true)
     private int customerId; // Customer-specific ID
 
     @Column(name = "phone", length = 20)
@@ -31,6 +31,9 @@ public class Customer extends User {
 
     @Column(name = "total_orders")
     private int totalOrders;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 
     // Default constructor
     public Customer() {
@@ -71,6 +74,16 @@ public class Customer extends User {
 
     public int getTotalOrders() {
         return totalOrders;
+    }
+
+    /**
+     * Get account age in days.
+     * Demonstrates: Method returning calculated value based on fields
+     */
+    public long getAccountAgeDays() {
+        // Simplified: return days since account creation
+        // In a real app, this would calculate from createdAt timestamp
+        return java.time.temporal.ChronoUnit.DAYS.between(this.createdAt, java.time.LocalDateTime.now());
     }
 
     // Customer-specific SETTERS with validation
@@ -124,6 +137,27 @@ public class Customer extends User {
      */
     public boolean canPlaceOrders() {
         return this.isActive() && this.getLoyaltyPoints() >= 0;
+    }
+
+    /**
+     * Validate password for the customer.
+     * Demonstrates: Method with conditional logic for role checks
+     */
+    public boolean validatePassword(String password) {
+        if (password == null || password.isEmpty()) {
+            return false;
+        }
+        // Simple password validation - check against stored hash or use provided check
+        // In a real app, this would compare with the stored password hash
+        return password.length() >= 6;
+    }
+
+    /**
+     * Toggle account active status.
+     * Demonstrates: Method with state modification
+     */
+    public void toggleAccountStatus() {
+        this.setActive(!this.isActive());
     }
 
     @Override

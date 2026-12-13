@@ -121,6 +121,21 @@ public class UserDAO {
     }
 
     /**
+     * Authenticate user by email and password.
+     * Demonstrates: Method with SELECT, password verification, and user lookup.
+     */
+    public Customer login(String email, String password) {
+        User user = findByEmail(email);
+        if (user != null && user.getPasswordHash().equals(password)) {
+            // Cast to Customer if the role is CUSTOMER
+            if (user instanceof Customer) {
+                return (Customer) user;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Update user active status.
      * Demonstrates: Method with UPDATE and PreparedStatement
      */

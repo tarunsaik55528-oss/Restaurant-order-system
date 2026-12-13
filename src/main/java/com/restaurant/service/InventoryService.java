@@ -145,16 +145,17 @@ public class InventoryService {
         Map<Integer, BigDecimal> required = new ConcurrentHashMap<>();
 
         // Get the recipe for this food item
-        List<com.restaurant.model.FoodIngredient> recipe = foodIngredientDao.getIngredientsByFoodItem(conn, foodItemId);
+        List<Ingredient> recipe = foodIngredientDao.getIngredientsByFoodItem(conn, foodItemId);
         if (recipe == null || recipe.isEmpty()) {
             return required;
         }
 
         // Sum up quantities for each ingredient, multiplying by order quantity
-        for (com.restaurant.model.FoodIngredient fi : recipe) {
-            BigDecimal quantityPerUnit = fi.getQuantityRequired();
+        // Note: FoodIngredientDAO.getIngredientsByFoodItem returns Ingredient with quantity_required in currentStock field
+        for (Ingredient ing : recipe) {
+            BigDecimal quantityPerUnit = ing.getCurrentStock(); // This holds quantity_required from the join query
             BigDecimal scaled = quantityPerUnit.multiply(orderQuantity).setScale(2, BigDecimal.ROUND_HALF_UP);
-            required.put(fi.getIngredientId(), scaled);
+            required.put(ing.getIngredientId(), scaled);
         }
 
         return required;

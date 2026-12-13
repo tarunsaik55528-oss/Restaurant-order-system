@@ -2,8 +2,11 @@ package com.restaurant.dao;
 
 import com.restaurant.model.Order;
 import com.restaurant.model.OrderItem;
+import com.restaurant.model.OrderStatus;
 import com.restaurant.model.Customer;
+import com.restaurant.model.FoodItem;
 import com.restaurant.util.DatabaseConnection;
+import com.restaurant.util.ValidationUtil;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -83,7 +86,7 @@ public class OrderDAO {
         try (PreparedStatement pstmt = connection.prepareStatement(itemSql)) {
             for (OrderItem item : orderItems) {
                 pstmt.setInt(1, order.getOrderId());
-                pstmt.setInt(2, item.getFoodItem().getFoodId());
+                pstmt.setInt(2, item.getFoodItemId());
                 pstmt.setInt(3, item.getQuantity());
                 pstmt.setDouble(4, item.getUnitPrice());
                 pstmt.setDouble(5, item.getSubtotal());
@@ -159,18 +162,20 @@ public class OrderDAO {
                 java.util.List<OrderItem> items = new java.util.ArrayList<>();
                 while (rs.next()) {
                     OrderItem item = new OrderItem();
-                    item.setOrder(order);
+                    item.setOrderId(order.getOrderId());
 
                     FoodItem foodItem = new FoodItem();
                     foodItem.setFoodId(rs.getInt("food_id"));
                     foodItem.setFoodName(rs.getString("food_name"));
                     foodItem.setPrice(rs.getDouble("food_price"));
-                    item.setFoodItem(foodItem);
+                    item.setFoodItemId(foodItem.getFoodId());
 
                     item.setQuantity(rs.getInt("quantity"));
                     item.setUnitPrice(rs.getDouble("unit_price"));
                     item.setSpecialInstructions(rs.getString("special_instructions"));
 
+                    // totalPrice is calculated from unitPrice * quantity via OrderItem.calculateTotalPrice()
+                    // We store the DB total_price but the model will recalculate on access
                     items.add(item);
                 }
                 order.setOrderItems(items);
@@ -202,6 +207,25 @@ public class OrderDAO {
         } catch (SQLException e) {
             System.err.println("Error updating order status: " + e.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Update order status with explicit connection.
+     * Used by service classes that manage their own connections.
+     *
+     * @param conn Database connection (must have auto-commit disabled/transaction mode)
+     * @param orderId The order ID to update
+     * @param newStatus The new order status (OrderStatus enum)
+     * @return true if update successful
+     * @throws SQLException if database error occurs
+     */
+    public boolean updateOrderStatus(Connection conn, int orderId, OrderStatus newStatus) throws SQLException {
+        String sql = "UPDATE orders SET status = ? WHERE order_id = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newStatus.name());
+            pstmt.setInt(2, orderId);
+            return pstmt.executeUpdate() > 0;
         }
     }
 
@@ -315,5 +339,15 @@ public class OrderDAO {
         } catch (SQLException e) {
             System.err.println("Error closing connection: " + e.getMessage());
         }
+    }
+
+    /**
+     * Get the database connection.
+     * Used by service classes that need direct connection access.
+     *
+     * @return the current database connection
+     */
+    public Connection getConnection() {
+        return connection;
     }
 }

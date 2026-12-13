@@ -1,6 +1,6 @@
 package com.restaurant.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 /**
@@ -14,7 +14,7 @@ public class Category {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "category_id", nullable = unique = true)
+    @Column(name = "category_id", unique = true)
     private int categoryId;
 
     @Column(name = "name", nullable = false, length = 100, unique = true)

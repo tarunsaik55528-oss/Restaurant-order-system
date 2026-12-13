@@ -1,5 +1,7 @@
 package com.restaurant.service;
 
+import com.restaurant.model.Payment;
+
 /**
  * Payment Service - Handles simulated payment processing.
  * Demonstrates: Methods, encapsulation of business logic, controlled state transitions.
@@ -80,13 +82,14 @@ public class PaymentService {
         if (success) {
             // Generate transaction reference: TXN-YYYYMMDD-XXXXXX
             String datePart = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"));
-            // Generate a random-looking 6-digit suffix using order hash
-            int suffix = Math.abs(orderTotal.hashCode() % 1000000);
+            // Generate a random-looking 6-digit suffix using order total as string
+            String totalStr = Double.toString(orderTotal);
+            int suffix = Math.abs(totalStr.hashCode() % 1000000);
             String suffixStr = String.format("%06d", suffix);
-            payment.setTransactionReference(TXN_PREFIX + datePart + "-" + suffixStr);
+            payment.setTransactionId(TXN_PREFIX + datePart + "-" + suffixStr);
 
             // Set paid timestamp
-            payment.setPaidAt(java.time.LocalDateTime.now().toString());
+            payment.setPaidAt(java.time.LocalDateTime.now());
         }
 
         return payment;

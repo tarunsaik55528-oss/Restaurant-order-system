@@ -1,11 +1,18 @@
 package com.restaurant.service;
 
 import com.restaurant.model.KitchenStaff;
+import com.restaurant.model.KitchenSpecialization;
 import com.restaurant.model.KitchenTask;
+import com.restaurant.model.KitchenTaskStatus;
 import com.restaurant.model.Order;
 import com.restaurant.dao.KitchenStaffDAO;
 import com.restaurant.dao.KitchenTaskDAO;
 import com.restaurant.util.DatabaseConnection;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -181,6 +188,28 @@ public class KitchenAssignmentService {
                 "ORDER BY ks.current_task_count ASC";
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, spec.name());
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(kitchenStaffDao.mapResultSetToKitchenStaff(rs));
+                }
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Get all available kitchen staff (regardless of specialization).
+     *
+     * @param conn Database connection
+     * @return List of available kitchen staff
+     * @throws SQLException if database error occurs
+     */
+    public List<KitchenStaff> getAvailableStaff(Connection conn) throws SQLException {
+        List<KitchenStaff> list = new ArrayList<>();
+        String sql = "SELECT ks.*, u.name, u.email FROM kitchen_staff ks JOIN users u ON ks.user_id = u.user_id " +
+                "WHERE ks.is_active = 1 AND ks.is_available = 1 AND ks.current_task_count < ks.max_concurrent_tasks " +
+                "ORDER BY ks.current_task_count ASC";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
                     list.add(kitchenStaffDao.mapResultSetToKitchenStaff(rs));

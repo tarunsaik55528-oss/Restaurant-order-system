@@ -1,6 +1,8 @@
 package com.restaurant.controller;
 
 import com.restaurant.model.Customer;
+import com.restaurant.model.User;
+import com.restaurant.filter.AuthenticationFilter;
 import com.restaurant.util.DatabaseConnection;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
@@ -169,7 +171,7 @@ public class AuthController extends HttpServlet {
         String hashedPassword = com.restaurant.util.PasswordUtil.hashPassword(password);
 
         // Check for duplicate email
-        Customer existingUser = userDAO.findByEmail(email);
+        User existingUser = userDAO.findByEmail(email);
         if (existingUser != null) {
             response.sendRedirect(request.getContextPath() + "/register.html?error=duplicate_email");
             return;
@@ -186,7 +188,7 @@ public class AuthController extends HttpServlet {
         newUser.setActive(true);
 
         // Save to database
-        boolean registered = userDAO.registerUser(newUser);
+        boolean registered = userDAO.createUser(newUser);
 
         if (registered) {
             // Auto-login after registration

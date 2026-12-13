@@ -1,6 +1,7 @@
 package com.restaurant.controller;
 
 import com.restaurant.model.Order;
+import com.restaurant.model.OrderStatus;
 import com.restaurant.service.OrderService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -8,8 +9,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Admin Order Servlet - Handles admin order management operations.
@@ -24,6 +27,7 @@ import java.util.logging.Level;
  */
 public class AdminOrderServlet extends HttpServlet {
 
+    private static final Logger LOG = Logger.getLogger(AdminOrderServlet.class.getName());
     private OrderService orderService;
 
     @Override
@@ -69,7 +73,7 @@ public class AdminOrderServlet extends HttpServlet {
                 response.getWriter().write("{\"error\": \"Endpoint not found\"}");
             }
         } catch (Exception e) {
-            Level.WARNING.log(this.getClass().getName(), "Error processing admin GET request", e);
+            LOG.warning("Error processing admin GET request: " + e.getMessage());
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"error\": \"Internal server error\"}");
         }
@@ -107,7 +111,8 @@ public class AdminOrderServlet extends HttpServlet {
                 response.getWriter().write("{\"error\": \"Endpoint not found\"}");
             }
         } catch (Exception e) {
-            Level.WARNING.log(this.getClass().getName(), "Error processing admin PUT request", e);
+            LOG.warning("Error processing admin PUT request: " + e.getMessage());
+            e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"error\": \"Internal server error\"}");
         }
@@ -122,7 +127,7 @@ public class AdminOrderServlet extends HttpServlet {
      * @throws IOException
      */
     private void handleGetAllOrders(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
+            throws IOException, SQLException {
         java.util.List<Order> orders = orderService.getAllOrders(null);
 
         response.setStatus(HttpServletResponse.SC_OK);
@@ -162,7 +167,7 @@ public class AdminOrderServlet extends HttpServlet {
      * @throws IOException
      */
     private void handleGetOrderById(HttpServletRequest request, HttpServletResponse response, int orderId)
-            throws IOException {
+            throws IOException, SQLException {
         Order order = orderService.getAllOrders(null).stream()
                 .filter(o -> o.getOrderId() == orderId)
                 .findFirst()
@@ -229,7 +234,7 @@ public class AdminOrderServlet extends HttpServlet {
 
         // Attempt to update the order status with backend validation
         try {
-            boolean success = orderService.updateOrderStatus(null, orderId, newStatus);
+            boolean success = orderService.updateOrderStatus(orderId, newStatus);
 
             if (success) {
                 response.setStatus(HttpServletResponse.SC_OK);
@@ -256,7 +261,8 @@ public class AdminOrderServlet extends HttpServlet {
                 }
             }
         } catch (Exception e) {
-            Level.WARNING.log(this.getClass().getName(), "Error updating order status", e);
+            LOG.warning("Error updating order status: " + e.getMessage());
+            e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"error\": \"Internal server error while updating order status\"}");
         }

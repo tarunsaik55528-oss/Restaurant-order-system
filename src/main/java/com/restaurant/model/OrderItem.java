@@ -1,11 +1,8 @@
 package com.restaurant.model;
 
-/**
- * Model class representing an individual item within an order.
- * Demonstrates: Classes, Objects, Encapsulation, Methods.
- * Each order item captures a food item order, its quantity, pricing, and snapshot of food name.
- * The foodName field is a snapshot preserved at order time for historical pricing accuracy.
- */
+import jakarta.persistence.*;
+
+@Entity
 public class OrderItem {
 
     private int orderItemId;
@@ -16,15 +13,18 @@ public class OrderItem {
     private double unitPrice;  // Price at time of order (from database, never client-supplied)
     private double totalPrice; // unitPrice * quantity, calculated at order time
 
-    /**
-     * Default constructor - creates an empty order item.
-     * Must set all fields via setters or constructor before use.
-     */
+    @ManyToOne
+    @JoinColumn(name = "food_id")
+    private FoodItem foodItem;  // Reference to the food item for database relationships
+
+    private String specialInstructions;  // Special instructions for this order item
+
     public OrderItem() {
         this.foodItemId = -1;
         this.quantity = 0;
         this.unitPrice = 0.0;
         this.totalPrice = 0.0;
+        this.specialInstructions = "";
     }
 
     /**
@@ -76,6 +76,18 @@ public class OrderItem {
         return totalPrice;
     }
 
+    public double getSubtotal() {
+        return totalPrice;
+    }
+
+    public String getSpecialInstructions() {
+        return specialInstructions;
+    }
+
+    public void setSpecialInstructions(String specialInstructions) {
+        this.specialInstructions = specialInstructions;
+    }
+
     // SETTERS (Encapsulation - write access with validation)
 
     public void setOrderItemId(int orderItemId) {
@@ -108,6 +120,10 @@ public class OrderItem {
     public void setUnitPrice(double unitPrice) {
         this.unitPrice = unitPrice;
         this.totalPrice = calculateTotalPrice();
+    }
+
+    public void setTotalPrice(double totalPrice) {
+        this.totalPrice = totalPrice;
     }
 
     /**

@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.logging.Level;
 
@@ -65,7 +66,7 @@ public class OrderServlet extends HttpServlet {
                 response.getWriter().write("{\"error\": \"Endpoint not found\"}");
             }
         } catch (Exception e) {
-            Level.WARNING.log(this.getClass().getName(), "Error processing POST request", e);
+            java.util.logging.Logger.getLogger(this.getClass().getName()).log(java.util.logging.Level.WARNING, "Error processing POST request", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"error\": \"Internal server error\"}");
         }
@@ -114,10 +115,14 @@ public class OrderServlet extends HttpServlet {
                 response.getWriter().write("{\"error\": \"Endpoint not found\"}");
             }
         } catch (Exception e) {
-            Level.WARNING.log(this.getClass().getName(), "Error processing GET request", e);
+            java.util.logging.Logger.getLogger(this.getClass().getName()).log(java.util.logging.Level.WARNING, "Error processing GET request", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"error\": \"Internal server error\"}");
         }
+    }
+
+    private HttpSession getSession(HttpServletRequest request) {
+        return request.getSession(false);
     }
 
     /**
@@ -146,8 +151,9 @@ public class OrderServlet extends HttpServlet {
         String specialInstructions = request.getParameter("specialInstructions");
 
         // Retrieve cart items from session
+        HttpSession checkoutSession = request.getSession(false);
         @SuppressWarnings("unchecked")
-        List<OrderItem> cartItems = (List<OrderItem>) session.getAttribute("cartItems");
+        List<OrderItem> cartItems = (List<OrderItem>) checkoutSession.getAttribute("cartItems");
 
         if (cartItems == null || cartItems.isEmpty()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -166,29 +172,35 @@ public class OrderServlet extends HttpServlet {
         order.setSpecialInstructions(specialInstructions);
 
         // Set initial order status to PENDING
-        order.setOrderStatus(com.restaurant.model.OrderStatus.PENDING);
+        order.setStatus("PENDING");
 
         // Place the order (this handles transaction: create order + items + payment, or rollback)
-        Order placedOrder = orderService.placeOrder(null, order, cartItems);
+        try {
+            Order placedOrder = orderService.placeOrder(null, order, cartItems);
 
-        if (placedOrder != null && placedOrder.getOrderId() > 0) {
-            // Order placed successfully - return confirmation
-            response.setStatus(HttpServletResponse.SC_OK);
-            java.io.PrintWriter out = response.getWriter();
-            out.print("{\"success\": true, ");
-            out.print("\"orderId\": " + placedOrder.getOrderId());
-            out.print(", \"subtotal\": " + placedOrder.getSubtotal());
-            out.print(", \"taxAmount\": " + placedOrder.getTaxAmount());
-            out.print(", \"discountAmount\": " + placedOrder.getDiscountAmount());
-            out.print(", \"deliveryFee\": " + placedOrder.getDeliveryFee());
-            out.print(", \"grandTotal\": " + placedOrder.getGrandTotal());
-            out.print(", \"orderStatus\": \"" + placedOrder.getOrderStatus() + "\"}");
-            out.print("}");
-            out.flush();
-        } else {
-            // Order placement failed - transaction was rolled back
+            if (placedOrder != null && placedOrder.getOrderId() > 0) {
+                // Order placed successfully - return confirmation
+                response.setStatus(HttpServletResponse.SC_OK);
+                java.io.PrintWriter out = response.getWriter();
+                out.print("{\"success\": true, ");
+                out.print("\"orderId\": " + placedOrder.getOrderId());
+                out.print(", \"subtotal\": " + placedOrder.getSubtotal());
+                out.print(", \"taxAmount\": " + placedOrder.getTaxAmount());
+                out.print(", \"discountAmount\": " + placedOrder.getDiscountAmount());
+                out.print(", \"deliveryFee\": " + placedOrder.getDeliveryFee());
+                out.print(", \"grandTotal\": " + placedOrder.getGrandTotal());
+                out.print(", \"orderStatus\": \"" + placedOrder.getOrderStatus() + "\"}");
+                out.print("}");
+                out.flush();
+            } else {
+                // Order placement failed - transaction was rolled back
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.getWriter().write("{\"error\": \"Failed to place order - please try again\"}");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().write("{\"error\": \"Failed to place order - please try again\"}");
+            response.getWriter().write("{\"error\": \"Internal server error while placing order\"}");
         }
     }
 
@@ -202,7 +214,7 @@ public class OrderServlet extends HttpServlet {
      * @throws IOException
      */
     private void handleGetOrders(HttpServletRequest request, HttpServletResponse response, int userId)
-            throws IOException {
+            throws IOException, SQLException {
         // Retrieve orders for this specific user only
         java.util.List<Order> orders = orderService.getCustomerOrders(null, userId);
 
@@ -241,7 +253,7 @@ public class OrderServlet extends HttpServlet {
      * @throws IOException
      */
     private void handleGetOrderById(HttpServletRequest request, HttpServletResponse response, int userId, int orderId)
-            throws IOException {
+            throws IOException, SQLException {
         // Retrieve order by ID
         Order order = orderService.getCustomerOrders(null, userId).stream()
                 .filter(o -> o.getOrderId() == orderId)
@@ -303,7 +315,7 @@ public class OrderServlet extends HttpServlet {
      * @throws IOException
      */
     private void handleCancelOrder(HttpServletRequest request, HttpServletResponse response, int userId, int orderId)
-            throws IOException {
+            throws IOException, SQLException {
         // First verify the order belongs to this user
         java.util.List<Order> userOrders = orderService.getCustomerOrders(null, userId);
         boolean userHasOrder = userOrders.stream().anyMatch(o -> o.getOrderId() == orderId);
@@ -332,7 +344,7 @@ public class OrderServlet extends HttpServlet {
                     String currentStatus = order.getOrderStatus().toString();
                     if (currentStatus.equals("COMPLETED") || currentStatus.equals("CANCELLED")) {
                         response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                        response.getWriter().write("{\"error\": \"Cannot cancel order in status: " + currentStatus + \"\"}");
+                        response.getWriter().write("{\"error\": \"Cannot cancel order in status: \" + currentStatus}");
                     } else {
                         response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                         response.getWriter().write("{\"error\": \"Failed to cancel order - status transition invalid\"}");
@@ -342,8 +354,12 @@ public class OrderServlet extends HttpServlet {
                     response.getWriter().write("{\"error\": \"Order not found\"}");
                 }
             }
+        } catch (SQLException e) {
+            java.util.logging.Logger.getLogger(this.getClass().getName()).log(java.util.logging.Level.SEVERE, "Error cancelling order", e);
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().write("{\"error\": \"Internal server error while cancelling order\"}");
         } catch (Exception e) {
-            Level.WARNING.log(this.getClass().getName(), "Error cancelling order", e);
+            java.util.logging.Logger.getLogger(this.getClass().getName()).log(java.util.logging.Level.SEVERE, "Error cancelling order", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"error\": \"Internal server error while cancelling order\"}");
         }
@@ -359,7 +375,7 @@ public class OrderServlet extends HttpServlet {
      * @throws IOException
      */
     private void handleGetBill(HttpServletRequest request, HttpServletResponse response, int userId, int orderId)
-            throws IOException {
+            throws IOException, SQLException {
         // Retrieve the order
         java.util.List<Order> userOrders = orderService.getCustomerOrders(null, userId);
         Order order = userOrders.stream()
@@ -400,7 +416,7 @@ public class OrderServlet extends HttpServlet {
      * @throws IOException
      */
     private void handleGetPaymentStatus(HttpServletRequest request, HttpServletResponse response, int userId, int orderId)
-            throws IOException {
+            throws IOException, SQLException {
         // Retrieve the order
         java.util.List<Order> userOrders = orderService.getCustomerOrders(null, userId);
         Order order = userOrders.stream()

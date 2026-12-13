@@ -54,7 +54,7 @@ public class PaymentServlet extends HttpServlet {
                 response.getWriter().write("{\"error\": \"Endpoint not found\"}");
             }
         } catch (Exception e) {
-            Level.WARNING.log(this.getClass().getName(), "Error processing payment GET request", e);
+            java.util.logging.Logger.getLogger(this.getClass().getName()).log(java.util.logging.Level.WARNING, "Error processing payment GET request", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"error\": \"Internal server error\"}");
         }
@@ -84,7 +84,7 @@ public class PaymentServlet extends HttpServlet {
                 response.getWriter().write("{\"error\": \"Endpoint not found\"}");
             }
         } catch (Exception e) {
-            Level.WARNING.log(this.getClass().getName(), "Error processing payment POST request", e);
+            java.util.logging.Logger.getLogger(this.getClass().getName()).log(java.util.logging.Level.WARNING, "Error processing payment POST request", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"error\": \"Internal server error\"}");
         }
@@ -170,7 +170,7 @@ public class PaymentServlet extends HttpServlet {
             out.print("{\"success\": true, ");
             out.print("\"orderId\": " + orderId);
             out.print(", \"paymentStatus\": \"" + payment.getPaymentStatus() + "\"");
-            out.print(", \"transactionReference\": \"" + payment.getTransactionReference() + "\"");
+            out.print(", \"transactionReference\": \"" + payment.getTransactionId() + "\"");
             out.print(", \"amount\": " + payment.getAmount());
             out.print(", \"amountFormatted\": \"" + String.format("₹%.2f", payment.getAmount()) + "\"");
             out.print("}");

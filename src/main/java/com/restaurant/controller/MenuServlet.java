@@ -1,7 +1,9 @@
 package com.restaurant.controller;
 
 import com.restaurant.model.FoodItem;
+import com.restaurant.model.Cart;
 import com.restaurant.service.MenuService;
+import com.restaurant.service.CartService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import java.io.IOException;

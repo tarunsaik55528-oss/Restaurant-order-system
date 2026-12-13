@@ -48,3 +48,4 @@ public class LogoutServlet extends HttpServlet {
         String contextPath = request.getContextPath();
         response.sendRedirect(contextPath + "/login.html?message=logged_out");
     }
+}

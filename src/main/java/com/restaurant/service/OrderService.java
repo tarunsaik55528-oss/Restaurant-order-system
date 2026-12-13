@@ -2,6 +2,7 @@ package com.restaurant.service;
 
 import com.restaurant.model.Order;
 import com.restaurant.model.OrderItem;
+import com.restaurant.model.OrderStatus;
 import com.restaurant.model.Payment;
 import com.restaurant.dao.OrderDAO;
 import com.restaurant.dao.OrderItemDAO;
@@ -81,7 +82,7 @@ public class OrderService {
             // Never trust frontend-submitted prices - always recalculate from database
             double subtotal = billingService.calculateSubtotal(cartItems);
             double taxAmount = billingService.calculateTax(subtotal);
-            double deliveryFee = billingService.calculateDeliveryFee();
+            double deliveryFee = billingService.calculateDeliveryFee(subtotal);
             double discountAmount = billingService.calculateDiscount(subtotal);
             double grandTotal = billingService.calculateGrandTotal(subtotal, taxAmount, discountAmount, deliveryFee);
 
@@ -93,7 +94,8 @@ public class OrderService {
             order.setGrandTotal(grandTotal);
 
             // Step 4: Create the order in the database
-            if (!orderDao.createOrder(conn, order)) {
+            Order createdOrder = orderDao.createOrder(order, order.getCustomer());
+            if (createdOrder == null || createdOrder.getOrderId() <= 0) {
                 loggerError("Failed to create order in database");
                 rollbackAndClose(conn, "create order failed");
                 return null;
@@ -217,7 +219,7 @@ public class OrderService {
             orderItem.setFoodName(cartItem.getFoodName()); // Snapshot at order time
             orderItem.setQuantity(cartItem.getQuantity());
             orderItem.setUnitPrice(cartItem.getUnitPrice()); // Price from database, not client
-            orderItem.setTotalPrice(cartItem.getTotalPrice()); // Calculated total
+            // totalPrice is auto-calculated by OrderItem.setQuantity() and setUnitPrice()
 
             if (!orderItemDao.createOrderItem(conn, orderItem)) {
                 loggerError("Failed to create order item: " + (cartItem.getFoodItemId()));
@@ -240,48 +242,49 @@ public class OrderService {
      */
     public boolean updateOrderStatus(Connection conn, int orderId, OrderStatus newStatus) throws SQLException {
         // Validate the transition is allowed
-        Order order = orderDao.getOrderById(conn, orderId);
+        Order order = orderDao.getOrderById(orderId);
         if (order == null) {
             loggerError("Order not found: " + orderId);
             return false;
         }
 
-        // Check if the transition is allowed using the enum's logic
-        boolean validTransition = false;
-
-        switch (order.getOrderStatus()) {
-            case PENDING:
-                validTransition = (newStatus == OrderStatus.CONFIRMED || newStatus == OrderStatus.CANCELLED);
-                break;
-            case CONFIRMED:
-                validTransition = (newStatus == OrderStatus.PREPARING || newStatus == OrderStatus.CANCELLED);
-                break;
-            case PREPARING:
-                validTransition = (newStatus == OrderStatus.READY);
-                break;
-            case READY:
-                validTransition = (newStatus == OrderStatus.OUT_FOR_DELIVERY);
-                break;
-            case OUT_FOR_DELIVERY:
-                validTransition = (newStatus == OrderStatus.COMPLETED);
-                break;
-            case COMPLETED:
-            case CANCELLED:
-                // Terminal states - no transitions allowed
-                loggerWarning("Cannot transition from terminal state: " + order.getOrderStatus());
-                return false;
-            default:
-                validTransition = false;
-                break;
-        }
-
-        if (!validTransition) {
-            loggerWarning("Invalid status transition: " + order.getOrderStatus() + " -> " + newStatus);
+        // Check if the transition is allowed using String comparison
+        // since order.getStatus() returns a String, not OrderStatus enum
+        String currentStatus = order.getStatus();
+        if (currentStatus.equals("PENDING")) {
+            return (newStatus == OrderStatus.CONFIRMED || newStatus == OrderStatus.CANCELLED);
+        } else if (currentStatus.equals("CONFIRMED")) {
+            return (newStatus == OrderStatus.PREPARING || newStatus == OrderStatus.CANCELLED);
+        } else if (currentStatus.equals("PREPARING")) {
+            return (newStatus == OrderStatus.READY);
+        } else if (currentStatus.equals("READY")) {
+            return (newStatus == OrderStatus.OUT_FOR_DELIVERY);
+        } else if (currentStatus.equals("OUT_FOR_DELIVERY")) {
+            return (newStatus == OrderStatus.COMPLETED);
+        } else if (currentStatus.equals("COMPLETED") || currentStatus.equals("CANCELLED")) {
+            loggerWarning("Cannot transition from terminal state: " + currentStatus);
             return false;
         }
 
-        // Update in database
-        return orderDao.updateOrderStatus(conn, orderId, newStatus);
+        loggerWarning("Invalid status transition: " + currentStatus + " -> " + newStatus);
+        return false;
+    }
+
+    /**
+     * Update order status without explicit connection - creates internal connection.
+     * Used by servlets that don't manage their own database connection.
+     *
+     * @param orderId The order ID to update
+     * @param newStatus The new OrderStatus to transition to
+     * @return true if status update successful, false otherwise
+     */
+    public boolean updateOrderStatus(int orderId, OrderStatus newStatus) {
+        try (Connection conn = orderDao.getConnection()) {
+            return updateOrderStatus(conn, orderId, newStatus);
+        } catch (SQLException e) {
+            loggerError("Error updating order status: " + e.getMessage());
+            return false;
+        }
     }
 
     /**
@@ -294,20 +297,25 @@ public class OrderService {
      * @throws SQLException if database error occurs
      */
     public boolean cancelOrder(Connection conn, int orderId) throws SQLException {
-        Order order = orderDao.getOrderById(conn, orderId);
+        Order order = orderDao.getOrderById(orderId);
         if (order == null) {
             loggerError("Order not found: " + orderId);
             return false;
         }
 
         // Check if order can be cancelled (only PENDING and CONFIRMED)
-        if (order.getOrderStatus() != OrderStatus.PENDING && order.getOrderStatus() != OrderStatus.CONFIRMED) {
-            loggerWarning("Cannot cancel order in status: " + order.getOrderStatus());
+        if (!order.getStatus().equals("PENDING") && !order.getStatus().equals("CONFIRMED")) {
+            loggerWarning("Cannot cancel order in status: " + order.getStatus());
             return false;
         }
 
         // Transition to CANCELLED
-        return updateOrderStatus(conn, orderId, OrderStatus.CANCELLED);
+        try {
+            return updateOrderStatus(conn, orderId, OrderStatus.CANCELLED);
+        } catch (Exception e) {
+            loggerError("Error cancelling order: " + e.getMessage());
+            return false;
+        }
     }
 
     /**
@@ -347,7 +355,7 @@ public class OrderService {
      * @throws SQLException if database error occurs
      */
     public java.util.List<Order> getCustomerOrders(Connection conn, int userId) throws SQLException {
-        return orderDao.getOrdersByUserId(conn, userId);
+        return orderDao.getOrdersByCustomer(userId);
     }
 
     /**
@@ -359,7 +367,7 @@ public class OrderService {
      * @throws SQLException if database error occurs
      */
     public java.util.List<Order> getAllOrders(Connection conn) throws SQLException {
-        return orderDao.getAllOrders(conn);
+        return orderDao.getAllOrders("NORMAL", "NORMAL", "ASC");
     }
 
     // Private helper methods for logging
@@ -370,5 +378,9 @@ public class OrderService {
 
     private void loggerInfo(String message) {
         java.util.logging.Logger.getLogger(OrderService.class.getName()).info(message);
+    }
+
+    private void loggerWarning(String message) {
+        java.util.logging.Logger.getLogger(OrderService.class.getName()).warning(message);
     }
 }

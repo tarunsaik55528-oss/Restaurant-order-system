@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en" th:fragment="admin-wastage">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Wastage Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.css">
+    <style>
+        .wastage-reason-badge {
+            padding: 2px 6px;
+            font-size: 0.65rem;
+            font-weight: 500;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .reason-spoiled { background-color: #f8d7da; color: #842029; }
+        .reason-expired { background-color: #fff3cd; color: #856404; }
+        .reason-burnt { background-color: #f5c6cb; color: #953d28; }
+        .reason-damaged { background-color: #d1e7dd; color: #0f5132; }
+        .reason-over-prepared { background-color: #cfe2f3; color: #2b5b82; }
+        .reason-other { background-color: #e2e3e5; color: #6c757d; }
+
+        .ingredient-stock-badge {
+            padding: 2px 6px;
+            font-size: 0.65rem;
+            font-weight: 500;
+            border-radius: 4px;
+            margin-left: 4px;
+        }
+
+        .ingredient-stock-good { background-color: #d1e7dd; color: #0f5132; }
+        .ingredient-stock-low { background-color: #fff3cd; color: #856404; }
+
+        .wastage-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <h2>Wastage Management</h2>
+            <small>Record ingredient wastage and track inventory losses</small>
+        </div>
+    </div>
+
+    <!-- Wastage Stats Row -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-header">Total Wastage (Today)</div>
+                <div class="card-body">
+                    <h5 class="card-title" id="totalWastageValue">$0.00</h5>
+                    <p class="card-text">Total value of wastage recorded today</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">Total Quantity Wasted</div>
+                <div class="card-body">
+                    <h5 class="card-title" id="totalQuantityWasted">0</h5>
+                    <p class="card-text">Total quantity of ingredients wasted</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-header">Most Wasted Ingredient</div>
+                <div class="card-body">
+                    <h5 class="card-title" id="mostWastedIngredient">—</h5>
+                    <p class="card-text">Ingredient with highest wastage</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card text-white bg-secondary mb-3">
+                <div class="card-header">Wastage Incidents Today</div>
+                <div class="card-body">
+                    <h5 class="card-title" id="wastageIncidentCount">0</h5>
+                    <p class="card-text">Number of wastage recording incidents</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Record New Wastage Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h4 class="mb-0">Record New Wastage</h4>
+                </div>
+                <div class="card-body">
+                    <form id="wastageForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="wastageIngredient" class="form-label">Ingredient</label>
+                                <select class="form-select" id="wastageIngredient" name="ingredientId" required>
+                                    <option value="">Select ingredient</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="wastageQuantity" class="form-label">Quantity</label>
+                                <input type="number" class="form-control" id="wastageQuantity" name="quantity" step="0.01" min="0" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="wastageReason" class="form-label">Reason</label>
+                                <select class="form-select" id="wastageReason" name="reason" required>
+                                    <option value="SPOILED">Spoiled</option>
+                                    <option value="EXPIRED">Expired</option>
+                                    <option value="BURNT">Burnt</option>
+                                    <option value="DAMAGED">Damaged</option>
+                                    <option value="OVER_PREPARED">Over-prepared</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="wastageNotes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="wastageNotes" name="notes" rows="2" placeholder="Enter details about the wastage incident..."></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Record Wastage</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wastage History Table -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <h4>Wastage History</h4>
+            <small>Recorded wastage incidents</small>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ingredient</th>
+                        <th>Quantity</th>
+                        <th>Reason</th>
+                        <th>Recorded By</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="wastageHistoryBody">
+                    <tr>
+                        <td colspan="7" class="text-center py-4">Loading wastage history...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 start-0 p-3">
+    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong class="me-2">Wastage System</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body" id="toastMessage"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Initialize toast
+    var toastEl = document.getElementById('liveToast');
+    var toast = new bootstrap.Toast(toastEl, { autohide: true, delayShow: 1000 });
+
+    function showToast(message, type = 'info') {
+        $('#toastMessage').text(message);
+        var typeClasses = {
+            'success': 'bg-success text-white',
+            'error': 'bg-danger text-white',
+            'info': 'bg-info text-white',
+            'warning': 'bg-warning text-dark'
+        };
+        $('#toastHeader i').removeClass('bi bi-info-circle bi bi-check-circle bi bi-exclamation-circle')
+            .addClass(typeClasses[type] || typeClasses['info']);
+        toastEl.toast('show');
+    }
+
+    var apiBase = '/api';
+
+    // Load ingredients for the wastage form
+    function loadIngredientsForForm() {
+        $.ajax({
+            url: apiBase + '/inventory/ingredients',
+            type: 'GET',
+            success: function(ingredients) {
+                var select = $('#wastageIngredient');
+                select.empty();
+                select.append('<option value="">Select ingredient</option>');
+                ingredients.forEach(function(ing) {
+                    select.append('<option value="' + ing.ingredient_id + '">' + ing.ingredient_name + '</option>');
+                });
+            },
+            error: function(xhr) {
+                showToast('Error loading ingredients', 'error');
+            }
+        });
+    }
+
+    // Load wastage history
+    function loadWastageHistory() {
+        $.ajax({
+            url: apiBase + '/wastage/records',
+            type: 'GET',
+            success: renderWastageHistory,
+            error: function(xhr) {
+                showToast('Error loading wastage history', 'error');
+            }
+        });
+    }
+
+    function renderWastageHistory(records) {
+        var tbody = $('#wastageHistoryBody');
+
+        if (!records || records.length === 0) {
+            tbody.html('<tr><td colspan="7" class="text-center py-4">No wastage records found</td></tr>');
+            return;
+        }
+
+        var html = '';
+        records.forEach(function(record, index) {
+            var reasonClass = '';
+            switch (record.reason) {
+                case 'SPOILED': reasonClass = 'reason-spoiled'; break;
+                case 'EXPIRED': reasonClass = 'reason-expired'; break;
+                case 'BURNT': reasonClass = 'reason-burnt'; break;
+                case 'DAMAGED': reasonClass = 'reason-damaged'; break;
+                case 'OVER_PREPARED': reasonClass = 'reason-over-prepared'; break;
+                default: reasonClass = 'reason-other'; break;
+            }
+
+            var quantity = parseFloat(record.quantity) || 0;
+            var displayQuantity = quantity.toFixed(2) + ' ' + (record.unit || 'g');
+
+            html += '<tr>' +
+                '<td>' + (index + 1) + '</td>' +
+                '<td>' + record.ingredient_name + '</td>' +
+                '<td>' + displayQuantity + '</td>' +
+                '<td><span class="wastage-reason-badge ' + reasonClass + '">' + record.reason + '</span></td>' +
+                '<td>' + (record.recorded_by_name || '—') + '</td>' +
+                '<td>' + (record.created_at ? new Date(record.created_at).toLocaleDateString() : '—') + '</td>' +
+                '<td>' +
+                '<button class="btn btn-sm btn-outline-danger delete-wastage-btn" ' +
+                'data-wastage-id="' + record.wastage_id + '">Delete</button>' +
+                '</td>' +
+                '</tr>';
+        });
+
+        tbody.html(html);
+    }
+
+    // Handle wastage form submission
+    $('#wastageForm').on('submit', function(e) {
+        e.preventDefault();
+
+        var ingredientId = $('#wastageIngredient').val();
+        var quantity = parseFloat($('#wastageQuantity').val());
+        var reason = $('#wastageReason').val();
+        var notes = $('#wastageNotes').val();
+
+        if (!ingredientId || !quantity || !reason) {
+            showToast('Please fill in all required fields', 'warning');
+            return;
+        }
+
+        if (quantity <= 0) {
+            showToast('Quantity must be greater than zero', 'warning');
+            return;
+        }
+
+        $.ajax({
+            url: apiBase + '/wastage/record',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ ingredientId: parseInt(ingredientId), quantity: quantity, reason: reason, notes: notes }),
+            success: function(response) {
+                showToast('Wastage recorded successfully', 'success');
+                loadWastageHistory();
+                loadIngredientsForForm();
+                $('#wastageForm')[0].reset();
+            },
+            error: function(xhr) {
+                showToast('Failed to record wastage: ' + (xhr.responseText || 'Unknown error'), 'error');
+            }
+        });
+    });
+
+    // Handle delete wastage (admin only)
+    $(document).on('click', '.delete-wastage-btn', function() {
+        var wastageId = $(this).data('wastage-id');
+
+        if (confirm('Delete this wastage record?')) {
+            $.ajax({
+                url: apiBase + '/wastage/records/' + wastageId,
+                type: 'DELETE',
+                success: function() {
+                    showToast('Wastage record deleted', 'success');
+                    loadWastageHistory();
+                },
+                error: function(xhr) {
+                    showToast('Failed to delete wastage record: ' + (xhr.responseText || 'Unknown error'), 'error');
+                }
+            });
+        }
+    });
+
+    // Initial load
+    loadIngredientsForForm();
+    loadWastageHistory();
+
+    // Refresh wastage history every 60 seconds
+    setInterval(loadWastageHistory, 60000);
+});
+</script>
+</body>
+</html>

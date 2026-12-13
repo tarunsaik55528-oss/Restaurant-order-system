@@ -79,6 +79,31 @@ public class CategoryDAO {
     }
 
     /**
+     * Get category by name.
+     * Demonstrates: Method with SELECT by name
+     */
+    public Category getCategoryByName(String name) {
+        String sql = "SELECT * FROM categories WHERE name = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, name);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    Category category = new Category();
+                    category.setCategoryId(rs.getInt("category_id"));
+                    category.setName(rs.getString("name"));
+                    category.setDescription(rs.getString("description"));
+                    category.setImageUrl(rs.getString("image_url"));
+                    category.setActive(rs.getBoolean("active"));
+                    return category;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error getting category by name: " + e.getMessage());
+        }
+        return null;
+    }
+
+    /**
      * Get all categories.
      * Demonstrates: Method with SELECT and ResultSet processing
      */

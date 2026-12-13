@@ -6,7 +6,6 @@ USE restaurant_management;
 -- ============================================
 -- CATEGORIES SEED DATA
 -- ============================================
--- Categories are already inserted in schema.sql, but let's ensure they exist
 INSERT IGNORE INTO categories (category_name, description, display_order) VALUES
 ('Starters', 'Appetizers and starters', 1),
 ('Main Course', 'Main dishes', 2),
@@ -19,23 +18,22 @@ INSERT IGNORE INTO categories (category_name, description, display_order) VALUES
 -- ============================================
 -- INGREDIENTS SEED DATA
 -- ============================================
-INSERT IGNORE INTO ingredients (ingredient_name, quantity, unit, minimum_stock, unit_price, is_perishable, supplier, last_restocked) VALUES
--- Staples
-('Rice', 50, 'kg', 10, 50, 1, 'Local Supplier', '2026-12-01'),
-('Vegetables Mix', 30, 'kg', 5, 80, 1, 'Fresh Produce', '2026-12-01'),
-('Paneer', 15, 'kg', 5, 600, 1, 'Dairy Farm', '2026-12-01'),
-('Chicken', 20, 'kg', 5, 400, 1, 'Meat Supplier', '2026-12-01'),
-('Oil', 10, 'L', 2, 200, 1, 'Kitchen Supplies', '2026-12-01'),
-('Cheese', 8, 'kg', 3, 450, 1, 'Dairy Farm', '2026-12-01'),
-('Flour', 25, 'kg', 5, 30, 1, 'Flour Mill', '2026-12-01'),
-('Spices', 5, 'kg', 2, 150, 0, 'Spice Co.', '2026-11-15'),
-('Tomato', 15, 'kg', 3, 40, 1, 'Fresh Produce', '2026-12-01'),
-('Onion', 20, 'kg', 5, 50, 1, 'Fresh Produce', '2026-12-01'),
-('Lemon', 10, 'pcs', 3, 10, 1, 'Fresh Produce', '2026-12-01'),
-('Curd', 8, 'kg', 3, 70, 1, 'Dairy Farm', '2026-12-01'),
-('Mint', 3, 'bunches', 1, 20, 1, 'Fresh Produce', '2026-12-01'),
-('Ginger', 3, 'kg', 1, 60, 1, 'Fresh Produce', '2026-12-01'),
-('Garlic', 3, 'kg', 1, 80, 1, 'Fresh Produce', '2026-12-01');
+INSERT IGNORE INTO ingredients (ingredient_name, current_stock, unit, minimum_stock, supplier, last_restocked) VALUES
+('Rice', 50, 'kg', 10, 'Local Supplier', NOW()),
+('Vegetables Mix', 30, 'kg', 5, 'Fresh Produce', NOW()),
+('Paneer', 15, 'kg', 5, 'Dairy Farm', NOW()),
+('Chicken', 20, 'kg', 5, 'Meat Supplier', NOW()),
+('Oil', 10, 'L', 2, 'Kitchen Supplies', NOW()),
+('Cheese', 8, 'kg', 3, 'Dairy Farm', NOW()),
+('Flour', 25, 'kg', 5, 'Flour Mill', NOW()),
+('Spices', 5, 'kg', 2, 'Spice Co.', '2026-11-15'),
+('Tomato', 15, 'kg', 3, 'Fresh Produce', NOW()),
+('Onion', 20, 'kg', 5, 'Fresh Produce', NOW()),
+('Lemon', 10, 'pcs', 3, 'Fresh Produce', NOW()),
+('Curd', 8, 'kg', 3, 'Dairy Farm', NOW()),
+('Mint', 3, 'bunches', 1, 'Fresh Produce', NOW()),
+('Ginger', 3, 'kg', 1, 'Fresh Produce', NOW()),
+('Garlic', 3, 'kg', 1, 'Fresh Produce', NOW());
 
 -- ============================================
 -- FOOD_ITEMS SEED DATA
@@ -69,7 +67,7 @@ INSERT IGNORE INTO food_items (category_id, food_name, description, price, prepa
 -- Burgers (expanded)
 (5, 'Classic Cheeseburger', 'Beef patty with cheese, lettuce and sauce', 250, 15, 1, 0, 0, 480),
 (5, 'Veg Burger', 'Vegetable patty with special sauce and vegetables', 200, 15, 1, 0, 1, 420),
-(5, 'Chicken Burger', 'Grilled chicken patty with lettuce and mayo', 280, 20, 1, 0, 0, 450),
+(5, 'Chicken Burger', 'Grillled chicken patty with lettuce and mayo', 280, 20, 1, 0, 0, 450),
 
 -- Desserts (expanded)
 (6, 'Chocolate Brownie', 'Warm chocolate brownie with vanilla ice cream', 150, 10, 1, 0, 1, 350),
@@ -185,33 +183,4 @@ INSERT IGNORE INTO food_ingredients (food_id, ingredient_id, required_quantity, 
 
 -- Mango Shake
 (17, 2, 150, 'g'), -- Vegetables Mix (using as fruit representation)
-(17, 8, 5, 'g'),   -- Spices;
-
--- ============================================
--- USERS SEED DATA
--- ============================================
--- Passwords are hashed (password = "password123" using SHA-256 with salt)
--- Admin user
-INSERT IGNORE INTO users (name, email, password_hash, role_id, phone, address, is_active) VALUES
-('Admin User', 'admin@restaurant.com', '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d15bc2', 2, '9876543210', 'Restaurant Office', 1),
-
--- Kitchen Staff user
-('Kitchen Manager', 'kitchen@restaurant.com', '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d15bc2', 3, '9876543211', 'Kitchen Office', 1),
-
--- Customer users
-('Customer One', 'customer1@restaurant.com', '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d15bc2', 1, '9876543212', 'Customer Address 1', 1),
-('Customer Two', 'customer2@restaurant.com', '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d15bc2', 1, '9876543213', 'Customer Address 2', 1);
-
--- ============================================
--- KITCHEN_STAFF SEED DATA
--- ============================================
-INSERT IGNORE INTO kitchen_staff (name, specialization, availability, current_workload, hire_date) VALUES
-('Chef Rajesh', 'North Indian', 'AVAILABLE', 0, '2024-01-15'),
-('Chef Pooja', 'South Indian', 'AVAILABLE', 0, '2024-02-20'),
-('Chef Vikram', 'Chinese', 'AVAILABLE', 0, '2024-03-10'),
-('Chef Anil', 'Continental', 'BUSY', 3, '2024-01-20');
-
--- ============================================
--- SAMPLE ORDERS (for demonstration)
--- These will be created by the application, but let's set up the structure
--- We'll skip actual order data since it depends on application flow
+(17, 8, 5, 'g'),   -- Spices

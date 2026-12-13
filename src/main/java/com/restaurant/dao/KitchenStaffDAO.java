@@ -108,7 +108,7 @@ public class KitchenStaffDAO {
         }
     }
 
-    private KitchenStaff mapResultSetToKitchenStaff(ResultSet rs) throws SQLException {
+    public KitchenStaff mapResultSetToKitchenStaff(ResultSet rs) throws SQLException {
         KitchenStaff staff = new KitchenStaff();
         staff.setStaffId(rs.getInt("staff_id"));
         staff.setUserId(rs.getInt("user_id"));

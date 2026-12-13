@@ -2,6 +2,7 @@ package com.restaurant.controller;
 
 import com.restaurant.model.User;
 import com.restaurant.service.AuthenticationService;
+import com.restaurant.util.ValidationUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import java.io.IOException;

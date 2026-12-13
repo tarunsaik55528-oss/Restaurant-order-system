@@ -183,3 +183,4 @@ public class ValidationUtil {
         }
         return role.equals("CUSTOMER") || role.equals("ADMIN") || role.equals("KITCHEN");
     }
+}

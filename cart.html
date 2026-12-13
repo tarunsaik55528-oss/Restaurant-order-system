@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Order System - Shopping Cart</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-cup-hot"></i> Restaurant OS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarnav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarnav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.html">Menu</a>
+                    </li>
+                    <%-- Authenticated user menu --%>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person"></i> Welcome
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="login.html">Login</a></li>
+                            <li><a class="dropdown-item" href="register.html">Register</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                <form class="d-flex ms-3" action="api/auth/logout" method="POST">
+                    <button class="btn btn-outline-light btn-logout" type="submit">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-5">
+        <div class="row">
+            <div class="col-12">
+                <h2>Shopping Cart</h2>
+                <p class="text-muted">Your order for restaurant delivery</p>
+            </div>
+        </div>
+
+        <%-- Cart items --%>
+        <div class="row mb-4">
+            <div class="col-12">
+                <div id="cartItems" class="cart-list">
+                    <!-- Cart items will be populated by JavaScript -->
+                    <div class="empty-cart text-center py-5">
+                        <i class="bi bi-cart-empty fs-1 text-muted mb-3"></i>
+                        <h5>Your cart is empty</h5>
+                        <p class="text-muted">Explore our menu and add something delicious.</p>
+                        <button class="btn btn-primary mt-2">Browse Menu</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <%-- Cart summary --%>
+        <div class="row">
+            <div class="col-12">
+                <div class="card cart-summary-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Order Summary</h5>
+                        <div class="row">
+                            <div class="col-6">
+                                <p>Subtotal: <strong id="summarySubtotal">₹0.00</strong></p>
+                            </div>
+                            <div class="col-6 text-end">
+                                <p>Tax (5%): <strong id="summaryTax">₹0.00</strong></p>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-12">
+                                <p><strong>Grand Total: <strong id="summaryGrandTotal">₹0.00</strong></strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" onclick="window.location.href='checkout.html'">
+                        Proceed to Checkout
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="window.location.href='menu.html'">
+                        Continue Shopping
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>

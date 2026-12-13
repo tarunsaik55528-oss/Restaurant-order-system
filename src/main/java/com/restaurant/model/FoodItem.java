@@ -1,6 +1,6 @@
 package com.restaurant.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -14,7 +14,7 @@ public class FoodItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "food_id", nullable = unique = true)
+    @Column(name = "food_id", unique = true)
     private int foodId;
 
     @Column(name = "category_id", nullable = false)
@@ -81,6 +81,10 @@ public class FoodItem {
         return foodId;
     }
 
+    public void setFoodId(int foodId) {
+        this.foodId = foodId;
+    }
+
     public int getCategoryId() {
         return categoryId;
     }
@@ -115,6 +119,10 @@ public class FoodItem {
 
     public int getCalories() {
         return calories;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 
     public String getImageUrl() {

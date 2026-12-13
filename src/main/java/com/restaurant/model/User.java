@@ -1,5 +1,7 @@
 package com.restaurant.model;
 
+import com.restaurant.util.ValidationUtil;
+
 /**
  * Base model class representing a User in the system.
  * Demonstrates: Classes, Encapsulation, Methods, Objects
@@ -119,14 +121,6 @@ public class User {
             return false;
         }
         return role.trim().equalsIgnoreCase(this.role);
-    }
-
-    /**
-     * Check if the user is active.
-     * Demonstrates: Method returning boolean state
-     */
-    public boolean isActive() {
-        return active;
     }
 
     /**

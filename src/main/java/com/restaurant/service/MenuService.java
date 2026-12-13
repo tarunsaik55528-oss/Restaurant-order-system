@@ -1,5 +1,10 @@
 package com.restaurant.service;
 
+import com.restaurant.model.FoodItem;
+import com.restaurant.model.Category;
+import com.restaurant.dao.FoodItemDAO;
+import com.restaurant.dao.CategoryDAO;
+
 /**
  * Service class for Menu operations.
  * Demonstrates: Service layer pattern, separation of concerns,
@@ -146,6 +151,99 @@ public class MenuService {
             }
         }
         return orderableItems;
+    }
+
+    /**
+     * Get all categories from the database.
+     * Demonstrates: Retrieving data with business logic filtering
+     */
+    public java.util.List<Category> getAllCategories() {
+        return categoryDAO.getAllCategories();
+    }
+
+    /**
+     * Get a category by its ID.
+     * Demonstrates: Category-based lookup
+     */
+    public Category getCategoryById(int categoryId) {
+        return categoryDAO.getCategoryById(categoryId);
+    }
+
+    /**
+     * Get a category by its name.
+     * Demonstrates: Category-based lookup
+     */
+    public Category getCategoryByName(String name) {
+        return categoryDAO.getCategoryByName(name);
+    }
+
+    /**
+     * Add a new category.
+     * Demonstrates: Complete add flow with validation and business rules
+     */
+    public boolean addCategory(Category category) {
+        // Validate category name
+        if (category.getName() == null || category.getName().trim().isEmpty()) {
+            System.err.println("Validation error: Category name cannot be empty");
+            return false;
+        }
+
+        // Check if category already exists
+        if (getCategoryByName(category.getName()) != null) {
+            System.err.println("Category already exists: " + category.getName());
+            return false;
+        }
+
+        // Business rule: category must be active initially
+        category.setActive(true);
+
+        return categoryDAO.addCategory(category);
+    }
+
+    /**
+     * Update a category.
+     * Demonstrates: Complete update flow with validation and business rules
+     */
+    public boolean updateCategory(Category category) {
+        // Get existing category
+        Category existing = categoryDAO.getCategoryById(category.getCategoryId());
+        if (existing == null) {
+            System.err.println("Category not found for update: " + category.getCategoryId());
+            return false;
+        }
+
+        // Update category fields
+        existing.setName(category.getName());
+        existing.setDescription(category.getDescription());
+        existing.setActive(category.isActive());
+
+        return categoryDAO.updateCategory(existing);
+    }
+
+    /**
+     * Toggle category active status.
+     * Demonstrates: Method with state modification business logic
+     */
+    public boolean toggleCategory(int categoryId) {
+        // Get existing category
+        Category existing = categoryDAO.getCategoryById(categoryId);
+        if (existing == null) {
+            System.err.println("Category not found: " + categoryId);
+            return false;
+        }
+
+        // Toggle active status
+        existing.setActive(!existing.isActive());
+
+        return categoryDAO.updateCategory(existing);
+    }
+
+    /**
+     * Get a food item by its ID.
+     * Demonstrates: Food item lookup by primary key
+     */
+    public FoodItem getFoodItemById(int foodItemId) {
+        return foodItemDAO.getFoodItemById(foodItemId);
     }
 
     /**

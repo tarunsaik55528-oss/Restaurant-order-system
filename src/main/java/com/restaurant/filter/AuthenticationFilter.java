@@ -1,6 +1,7 @@
 package com.restaurant.filter;
 
 import com.restaurant.model.User;
+import com.restaurant.filter.AuthenticationFilter.UserRole;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
@@ -40,7 +41,7 @@ public class AuthenticationFilter implements Filter {
 
         // Check if the user is logged in
         User loggedInUser = (session != null) ? (User) session.getAttribute("loggedInUser") : null;
-        UserRole userRole = (loggedInUser != null) ? loggedInUser.getRole() : null;
+        String userRole = (loggedInUser != null) ? loggedInUser.getRole() : null;
 
         // ==========================================
         // 1. AUTHENTICATION CHECK
@@ -73,7 +74,7 @@ public class AuthenticationFilter implements Filter {
 
             // Protect admin endpoints - only ADMIN and KITCHEN (supervisory)
             if (requestUri.startsWith("/admin/") || requestUri.contains("/api/admin")) {
-                if (!userRole.equals("ADMIN") && !userRole.equals("KITCHEN")) {
+                if (!"ADMIN".equals(userRole) && !"KITCHEN".equals(userRole)) {
                     if (isApiRequest) {
                         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                         response.setContentType("application/json");

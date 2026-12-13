@@ -2,6 +2,8 @@ package com.restaurant.service;
 
 import com.restaurant.dao.SubstitutionDAO;
 import com.restaurant.dao.IngredientDAO;
+import com.restaurant.dao.InventoryDAO;
+import com.restaurant.model.InventoryLog;
 import com.restaurant.model.Ingredient;
 import com.restaurant.model.IngredientSubstitution;
 import com.restaurant.util.DatabaseConnection;
@@ -21,10 +23,12 @@ public class SubstitutionService {
 
     private final SubstitutionDAO substitutionDao;
     private final IngredientDAO ingredientDao;
+    private final InventoryDAO inventoryDao;
 
     public SubstitutionService() {
         this.substitutionDao = new SubstitutionDAO();
         this.ingredientDao = new IngredientDAO();
+        this.inventoryDao = new InventoryDAO();
     }
 
     /**
@@ -82,7 +86,7 @@ public class SubstitutionService {
         if (subs != null && !subs.isEmpty()) {
             for (IngredientSubstitution sub : subs) {
                 if (sub.getSubstituteIngredientId() == substituteIngredientId && sub.isActive()) {
-                    return sub.getConversionRatio();
+                    return BigDecimal.valueOf(sub.getConversionRatio());
                 }
             }
         }

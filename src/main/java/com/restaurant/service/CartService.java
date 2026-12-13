@@ -54,7 +54,7 @@ public class CartService {
         }
 
         // Business rule: quantity must be at least 1
-        boolean added = cart.addItem(foodItem);
+        boolean added = cart.addItem(foodItem, 1);
         if (added) {
             System.out.println("CartService: Added " + foodItem.getFoodName() + " to cart");
         }
@@ -69,7 +69,7 @@ public class CartService {
         if (foodItem == null) {
             return false;
         }
-        boolean removed = cart.removeItem(foodItem);
+        boolean removed = cart.removeItem(foodItem.getFoodId());
         if (removed) {
             System.out.println("CartService: Removed " + foodItem.getFoodName() + " from cart");
         }
@@ -88,7 +88,7 @@ public class CartService {
             System.err.println("CartService error: Invalid quantity " + quantity + " (must be 1-10)");
             return false;
         }
-        boolean updated = cart.updateQuantity(foodItem, quantity);
+        boolean updated = cart.updateQuantity(foodItem.getFoodId(), quantity);
         if (updated) {
             System.out.println("CartService: Updated " + foodItem.getFoodName() + " quantity to " + quantity);
         }
@@ -125,7 +125,7 @@ public class CartService {
      * Demonstrates: Total calculation with tax
      */
     public double calculateGrandTotal() {
-        return cart.getGrandTotal();
+        return cart.getTotal();
     }
 
     /**

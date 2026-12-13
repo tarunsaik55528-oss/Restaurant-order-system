@@ -1,6 +1,6 @@
 package com.restaurant.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +17,7 @@ public class Admin extends User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id", nullable = unique = true)
+    @Column(name = "user_id", unique = true)
     private int adminId; // Admin-specific ID
 
     @Column(name = "full_name", length = 100)

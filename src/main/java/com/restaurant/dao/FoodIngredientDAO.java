@@ -1,10 +1,10 @@
 package com.restaurant.dao;
 
 import com.restaurant.model.FoodIngredient;
-import com.restaurant.model.OrderItem;
 import com.restaurant.model.Ingredient;
 import com.restaurant.model.FoodItem;
 import com.restaurant.util.DatabaseConnection;
+import com.restaurant.model.IngredientUnit;
 
 import java.math.BigDecimal;
 import java.sql.*;
@@ -43,11 +43,15 @@ public class FoodIngredientDAO {
             pstmt.setInt(1, foodItemId);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
-                    Ingredient ing = mapResultSetToIngredient(rs);
+                    Ingredient ing = new Ingredient();
                     ing.setIngredientId(rs.getInt("ingredient_id"));
-                    // Set the quantity_required from recipe - use BigDecimal value from rs
-                    java.math.BigDecimal qty = rs.getBigDecimal("quantity_required");
-                    // Just set the required quantity info in the ingredient
+                    ing.setIngredientName(rs.getString("ingredient_name"));
+                    ing.setCurrentStock(BigDecimal.valueOf(rs.getDouble("quantity")));
+                    ing.setUnit(IngredientUnit.valueOf(rs.getString("unit")));
+                    ing.setMinimumStock(BigDecimal.valueOf(rs.getDouble("minimum_stock")));
+                    ing.setUnitPrice(BigDecimal.valueOf(rs.getDouble("unit_price")));
+                    ing.setPerishable(rs.getBoolean("is_perishable"));
+                    ing.setSupplier(rs.getString("supplier"));
                     list.add(ing);
                 }
             }

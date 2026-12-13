@@ -1,6 +1,7 @@
 package com.restaurant.controller;
 
 import com.restaurant.model.Category;
+import com.restaurant.model.User;
 import com.restaurant.service.MenuService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
@@ -134,8 +135,7 @@ public class CategoryServlet extends HttpServlet {
                 category.setImageUrl(imageUrl != null ? imageUrl : "");
                 category.setActive(true);
 
-                boolean added = menuService.addFoodItem(null); // Not adding food item, just category
-                // Actually we need to add category - let me fix this
+                boolean added = menuService.addCategory(category);
 
                 if (added) {
                     response.sendRedirect(contextPath + "/admin/dashboard.html?"

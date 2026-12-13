@@ -10,9 +10,11 @@ public class FoodIngredient {
     private int foodItemId;
     private int ingredientId;
     private BigDecimal quantityRequired;
+    private IngredientUnit unit;
 
     public FoodIngredient() {
         this.quantityRequired = BigDecimal.ZERO;
+        this.unit = IngredientUnit.KG;
     }
 
     public int getFoodIngredientId() { return foodIngredientId; }
@@ -26,4 +28,7 @@ public class FoodIngredient {
 
     public BigDecimal getQuantityRequired() { return quantityRequired; }
     public void setQuantityRequired(BigDecimal quantityRequired) { this.quantityRequired = quantityRequired != null ? quantityRequired : BigDecimal.ZERO; }
+
+    public IngredientUnit getUnit() { return unit; }
+    public void setUnit(IngredientUnit unit) { this.unit = unit; }
 }

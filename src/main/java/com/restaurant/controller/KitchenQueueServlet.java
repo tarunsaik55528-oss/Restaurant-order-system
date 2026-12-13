@@ -4,11 +4,11 @@ import com.restaurant.model.KitchenTask;
 import com.restaurant.model.KitchenTaskStatus;
 import com.restaurant.service.KitchenTaskService;
 import com.restaurant.util.DatabaseConnection;
-
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -43,12 +43,12 @@ public class KitchenQueueServlet extends HttpServlet {
             return;
         }
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
+        try {
             // Get queued tasks sorted by priority
-            List<KitchenTask> queuedTasks = kitchenTaskService.getKitchenQueue(conn);
+            List<KitchenTask> queuedTasks = kitchenTaskService.getKitchenQueue();
 
             // Also get assigned and preparing tasks for full queue view
-            List<KitchenTask> assignedTasks = kitchenTaskService.getTasksForStaff(conn, 0); // Will be filtered
+            List<KitchenTask> assignedTasks = kitchenTaskService.getTasksForStaff(0);
 
             // Calculate priority labels and waiting times
             java.util.List<Map<String, Object>> taskList = new java.util.ArrayList<>();
@@ -115,7 +115,7 @@ public class KitchenQueueServlet extends HttpServlet {
                 case "assign":
                     int taskId = Integer.parseInt(request.getParameter("taskId"));
                     int staffId = Integer.parseInt(request.getParameter("staffId"));
-                    boolean assigned = taskService.assignTask(conn -> {}, taskId, staffId);
+                    taskService.assignTask(taskId, staffId);
                     // Note: In a full implementation, we'd pass the actual Connection
                     response.setContentType("application/json");
                     response.getWriter().write("{\"success\": true, \"message\": \"Task assignment processed\"}");

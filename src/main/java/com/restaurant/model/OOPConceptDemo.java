@@ -1,5 +1,7 @@
 package com.restaurant.model;
 
+import java.math.BigDecimal;
+
 /**
  * Demonstration class showing all five required Java OOP concepts
  * in one place, for college viva voce preparation.
@@ -20,7 +22,7 @@ public class OOPConceptDemo {
         // 1. CLASS demonstration
         // ==========================================
         System.out.println("1. CLASS: FoodItem is a class representing a menu item");
-        FoodItem food = new FoodItem(1, "Paneer Tikka", "Grilled cottage cheese with spices", 220.0, 20, true, false, true, 320, "paneer-tikka.jpg");
+        FoodItem food = new FoodItem(1, "Paneer Tikka", "Grilled cottage cheese with spices", 220.0, 20, true, false, true, false, 320, "paneer-tikka.jpg");
         System.out.println("   Created FoodItem object: " + food.getFoodName());
 
         // ==========================================
@@ -35,7 +37,14 @@ public class OOPConceptDemo {
         Order order = new Order(1, 0.0, "NORMAL");
         System.out.println("   Created Order object: Order ID " + order.getOrderId());
 
-        Ingredient ingredient = new Ingredient("Rice", 50.0, "kg", 10.0, 50.0, true, "Local Supplier", null);
+        Ingredient ingredient = new Ingredient();
+        ingredient.setIngredientName("Rice");
+        ingredient.setCurrentStock(BigDecimal.valueOf(50.0));
+        ingredient.setUnit(IngredientUnit.KG);
+        ingredient.setUnitPrice(BigDecimal.valueOf(10.0));
+        ingredient.setMinimumStock(BigDecimal.valueOf(50.0));
+        ingredient.setPerishable(true);
+        ingredient.setSupplier("Local Supplier");
         System.out.println("   Created Ingredient object: " + ingredient.getIngredientName());
 
         // ==========================================
@@ -64,8 +73,7 @@ public class OOPConceptDemo {
         System.out.println("   After toggleAccountStatus, isActive = " + customer.isActive());
 
         // Order methods
-        order.addStatus("CONFIRMED"); // This won't work as method name is updateStatus
-        // Let's use the correct method
+        // order.addStatus("CONFIRMED"); // Method addStatus does not exist - use updateStatus instead
         boolean statusUpdated = order.updateStatus("CONFIRMED");
         System.out.println("   Order.updateStatus('CONFIRMED') = " + statusUpdated);
 
@@ -76,11 +84,12 @@ public class OOPConceptDemo {
         boolean lowStock = ingredient.isLowStock();
         System.out.println("   Ingredient.isLowStock() = " + lowStock);
 
+        // Ingredient uses BigDecimal for quantity, not double
         ingredient.deductQuantity(20.0);
-        System.out.println("   After deductQuantity(20), quantity = " + ingredient.getQuantity());
+        System.out.println("   After deductQuantity(20), quantity = " + ingredient.getCurrentStock());
 
         ingredient.addStock(10.0);
-        System.out.println("   After addStock(10), quantity = " + ingredient.getQuantity());
+        System.out.println("   After addStock(10), quantity = " + ingredient.getCurrentStock());
 
         // Bill methods
         Bill bill = new Bill(1, 1, 0.0, 0.0, 0.0, 0.0, "CASH");
@@ -100,11 +109,11 @@ public class OOPConceptDemo {
         System.out.println("   Created FoodItem[] menu array with size: " + menu.length);
 
         // Populate the array with FoodItem objects
-        menu[0] = new FoodItem(1, "Spring Rolls", "Crispy vegetable spring rolls", 120, 15, true, false, true, 180, "spring-rolls.jpg");
-        menu[1] = new FoodItem(2, "Butter Chicken", "Chicken in creamy sauce", 380, 30, true, false, false, 450, "butter-chicken.jpg");
-        menu[2] = new FoodItem(3, "Veg Fried Rice", "Stir-fried rice with vegetables", 200, 20, true, true, true, 350, "veg-fried-rice.jpg");
-        menu[3] = new FoodItem(4, "Gulab Jamun", "Traditional Indian sweet", 120, 5, true, true, true, 280, "gulab-jamun.jpg");
-        menu[4] = new FoodItem(7, "Cold Coffee", "Refreshing cold coffee", 80, 5, true, true, true, 120, "cold-coffee.jpg");
+        menu[0] = new FoodItem(1, "Spring Rolls", "Crispy vegetable spring rolls", 120.0, 15, true, false, false, false, 180, "spring-rolls.jpg");
+        menu[1] = new FoodItem(2, "Butter Chicken", "Chicken in creamy sauce", 380.0, 30, true, false, false, false, 450, "butter-chicken.jpg");
+        menu[2] = new FoodItem(3, "Veg Fried Rice", "Stir-fried rice with vegetables", 200.0, 20, true, true, false, true, 350, "veg-fried-rice.jpg");
+        menu[3] = new FoodItem(4, "Gulab Jamun", "Traditional Indian sweet", 120.0, 5, true, true, false, true, 280, "gulab-jamun.jpg");
+        menu[4] = new FoodItem(7, "Cold Coffee", "Refreshing cold coffee", 80.0, 5, true, true, false, true, 120, "cold-coffee.jpg");
 
         System.out.println("   Populated menu array with " + menu.length + " food items");
 

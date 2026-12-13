@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 
 /**
  * Data Access Object for Payment operations.
@@ -30,9 +31,9 @@ public class PaymentDAO {
             pstmt.setDouble(2, payment.getAmount());
             pstmt.setString(3, payment.getPaymentMethod());
             pstmt.setString(4, payment.getPaymentStatus());
-            pstmt.setString(5, payment.getTransactionReference());
-            pstmt.setString(6, payment.getPaidAt());
-            pstmt.setString(7, payment.getCreatedAt());
+            pstmt.setString(5, payment.getTransactionId());
+            pstmt.setObject(6, payment.getPaidAt());
+            pstmt.setObject(7, payment.getCreatedAt());
 
             int rowsAffected = pstmt.executeUpdate();
             return rowsAffected > 0;
@@ -66,9 +67,9 @@ public class PaymentDAO {
                     payment.setAmount(rs.getDouble("amount"));
                     payment.setPaymentMethod(rs.getString("payment_method"));
                     payment.setPaymentStatus(rs.getString("payment_status"));
-                    payment.setTransactionReference(rs.getString("transaction_reference"));
-                    payment.setPaidAt(rs.getString("paid_at"));
-                    payment.setCreatedAt(rs.getString("created_at"));
+                    payment.setTransactionId(rs.getString("transaction_reference"));
+                    payment.setPaidAt(rs.getObject("paid_at", LocalDateTime.class));
+                    payment.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
                     return payment;
                 }
             }
@@ -92,8 +93,8 @@ public class PaymentDAO {
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, payment.getPaymentStatus());
-            pstmt.setString(2, payment.getTransactionReference());
-            pstmt.setString(3, payment.getPaidAt());
+            pstmt.setString(2, payment.getTransactionId());
+            pstmt.setObject(3, payment.getPaidAt());
             pstmt.setInt(4, payment.getOrderId());
 
             int rowsAffected = pstmt.executeUpdate();
