@@ -42,8 +42,8 @@ ENV DB_PASSWORD=password
 ENV TOMCAT_ACCESS_LOG_ENABLED=false
 
 # Copy the generated WAR from the build stage
-# WAR filename from pom.xml: RestaurantManagementSystem-1.0-SNAPSHOT.war
-COPY --from=build /app/target/RestaurantManagementSystem-1.0-SNAPSHOT.war /usr/local/tomcat/webapps/ROOT.war
+# WAR artifact name: ROOT.war (maven-war-plugin produces ROOT.war)
+COPY --from=build /app/target/ROOT.war /usr/local/tomcat/webapps/ROOT.war
 
 # ============================================================
 # TOMCAT CONFIGURATION
