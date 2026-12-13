@@ -11,6 +11,16 @@
         <welcome-file>register.html</welcome-file>
     </welcome-file-list>
 
+    <!-- Root URL mapping - serves index.html at application root -->
+    <servlet>
+        <servlet-name>RootController</servlet-name>
+        <servlet-class>com.restaurant.controller.LoginServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>RootController</servlet-name>
+        <url-pattern>/</url-pattern>
+    </servlet-mapping>
+
     <!-- Servlet mappings -->
     <servlet>
         <servlet-name>LoginServlet</servlet-name>
