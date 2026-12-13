@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hungry Hub Logo Mark -->
+<!-- Professional burnt orange and charcoal wordmark -->
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+  <rect width="48" height="48" rx="8" fill="#E85D3F"/>
+  <path d="M8 16h8l6 14H8zM24 16h8l4 12h-8zM30 22l-6 6-3-3h4.6l3.4 3.3L38 28l-5.4-3.2L30 22z" fill="white"/>
+  <text x="24" y="38" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#171717" text-anchor="middle">HH</text>
+</svg>
