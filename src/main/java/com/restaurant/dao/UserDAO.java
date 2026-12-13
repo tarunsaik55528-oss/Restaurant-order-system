@@ -126,7 +126,7 @@ public class UserDAO {
      */
     public Customer login(String email, String password) {
         User user = findByEmail(email);
-        if (user != null && user.getPasswordHash().equals(password)) {
+        if (user != null && com.restaurant.util.PasswordUtil.verifyPassword(password, user.getPasswordHash())) {
             // Cast to Customer if the role is CUSTOMER
             if (user instanceof Customer) {
                 return (Customer) user;
