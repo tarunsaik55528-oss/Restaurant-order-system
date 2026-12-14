@@ -2,7 +2,7 @@
 # Restaurant Order Management System - Multi-Stage Docker Build
 # ============================================================
 # Java 21 + Tomcat 10.1 + Jakarta Servlet + MySQL 8.x
-# Builds to a runnable WAR for Render deployment
+# Builds to a runnable WAR for Render/Railway deployment
 # ============================================================
 
 # ============================================================
@@ -31,7 +31,7 @@ RUN mvn -B package -DskipTests
 FROM tomcat:10.1-jdk21
 
 # Set environment variables for database configuration
-# These will be overridden by Render environment variables at runtime
+# These will be overridden by Render/Railway environment variables at runtime
 ENV DB_HOST=localhost
 ENV DB_PORT=3306
 ENV DB_NAME=restaurant_management
@@ -69,6 +69,9 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 # Tomcat official image already exposes $PORT
 EXPOSE ${PORT:-8080}
 
-# Set the correct CMD (Tomcat image already handles this)
-# Just ensure Tomcat runs in the foreground
-CMD ["catalina.sh", "run"]
+# Startup-time environment substitution: resolve $PORT in server.xml so Tomcat
+# listens on the port Railway provides, instead of a hardcoded port.
+# Railway's PORT env var is injected by the platform at container start.
+# The ENTRYPOINT below performs runtime substitution of $PORT in server.xml
+# so Tomcat listens on the port Railway provides, instead of a hardcoded port.
+ENTRYPOINT ["sh", "-c", "sed -i 's|port=\"8080\"|port=\"${PORT:-8080}\"|' /usr/local/tomcat/conf/server.xml && exec catalina.sh run"]
