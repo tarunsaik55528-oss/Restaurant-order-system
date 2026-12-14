@@ -29,20 +29,29 @@ public class DatabaseConnection {
         // Initialize from environment variables at class load time
         String dbHost = System.getenv("DB_HOST");
         String dbPort = System.getenv("DB_PORT");
-        dbUsername = System.getenv("DB_USERNAME");
-        dbPassword = System.getenv("DB_PASSWORD");
-
+        String dbUsernameFromEnv = System.getenv("DB_USERNAME");
+        String dbPasswordFromEnv = System.getenv("DB_PASSWORD");
         String dbName = System.getenv("DB_NAME");
-        if (dbName != null && !dbName.isEmpty()) {
-            // Production: read from env vars
-            if (dbHost != null && !dbHost.isEmpty() && dbPort != null && !dbPort.isEmpty() && dbUsername != null && !dbUsername.isEmpty()) {
-                dbUrl = DB_URL_PREFIX + dbHost + ":" + dbPort + "/" + dbName;
-            }
+
+        // Check if we have full production configuration
+        boolean hasProductionConfig = dbHost != null && !dbHost.isEmpty()
+            && dbPort != null && !dbPort.isEmpty()
+            && dbName != null && !dbName.isEmpty()
+            && dbUsernameFromEnv != null && !dbUsernameFromEnv.isEmpty()
+            && dbPasswordFromEnv != null && !dbPasswordFromEnv.isEmpty();
+
+        if (hasProductionConfig) {
+            // Production: use environment variables (e.g., Railway, Render)
+            dbUsername = dbUsernameFromEnv;
+            dbPassword = dbPasswordFromEnv;
+            dbUrl = DB_URL_PREFIX + dbHost + ":" + dbPort + "/" + dbName;
+            logger.info("DatabaseConnection initialized with URL: " + dbUrl + " (production mode via env vars)");
         } else {
-            // Fallback for local development (will use defaults if env vars not set)
+            // Fallback for local development only
             dbUrl = "jdbc:mysql://localhost:3306/restaurant_management";
             dbUsername = "root";
             dbPassword = "password";
+            logger.warning("DatabaseConnection using local development defaults - set DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD for production deployment");
         }
 
         logger.info("DatabaseConnection initialized with URL: " + (dbUrl != null ? dbUrl : "fallback local"));

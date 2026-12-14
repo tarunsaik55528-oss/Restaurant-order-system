@@ -50,9 +50,9 @@ COPY --from=build /app/target/ROOT.war /usr/local/tomcat/webapps/ROOT.war
 # ============================================================
 # Tomcat automatically deploys and explodes ROOT.war on startup
 # No manual directory creation needed
-# Render provides the PORT env var
-RUN sed -i 's/port="8080"/port="8088"/' /usr/local/tomcat/conf/server.xml || true
-# Note: Tomcat official image already configures itself to use $PORT env var
+# Railway/Render provides the PORT env var
+# Tomcat official image already configures itself to use $PORT env var
+# Do NOT hardcode port - let the image handle it automatically
 
 # Health check endpoint
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
